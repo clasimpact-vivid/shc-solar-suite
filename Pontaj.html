@@ -766,7 +766,7 @@ const LEAVE_LABELS={CO:'Concediu de odihnă',CM:'Concediu medical',IV:'Învoire 
 // 04.12.2026: firme angajatoare. Implicit Smart House Color; lista se poate suprascrie din solarcrm_v2/config/companies.
 let COMPANIES=[
   {id:'shc',name:'SC Smart House Color SRL',short:'Smart House Color',cui:'RO37283429',reg:'J2017000477024',addr:'Str. Timotei Cipariu nr. 3, Arad',logo:true},
-  {id:'niv',name:'SC New Intelligent Vision SRL',short:'New Intelligent Vision',cui:'RO42267837',reg:'',addr:'Str. Zarandului nr. 55A, Arad',logo:false}
+  {id:'niv',name:'SC New Intelligent Vision SRL',short:'New Intelligent Vision',cui:'RO42267837',reg:'J2020000200022',addr:'Str. Zarandului nr. 55A, Arad',logo:false}
 ];
 function companyById(id){ return COMPANIES.find(c=>c.id===id)||COMPANIES[0]; }
 function personById(id){ return (loginUsers||[]).find(u=>u.id===id)||((typeof fieldWorkers!=='undefined'&&fieldWorkers)?fieldWorkers:[]).find(f=>f.id===id)||null; }
@@ -1546,6 +1546,7 @@ document.getElementById('btnPublishPlan').addEventListener('click',()=>{
 function canApproveLeave(){
   if(!currentUser) return false;
   if(currentUser.id==='_admin'||currentUser.id==='u_chirila'||currentUser.id==='u_nicoras') return true;
+  if(currentUser.pontajApprover===true) return true;
   const n=_nameTokens(currentUser.name);
   return (n.includes('chirila')&&n.includes('alexandru'))||(n.includes('nicoras')&&n.includes('ionut'))||(n.includes('simon')&&n.includes('eszter'));
 }
@@ -2222,7 +2223,7 @@ function sendLeaveEmail(l, decision){
   if(!window.emailjs) return;
   const requester = loginUsers.find(u=>u.id===l.userId);
   const requesterEmail = requester && requester.email ? requester.email.trim() : '';
-  const fixed = ['nicorasionut@shc-group.ro','alexandru.chirila@shc-group.ro','eszter.simon@shc-group.ro'];
+  const fixed = ['nicorasionut@shc-group.ro','alexandru.chirila@shc-group.ro','eszter.simon@shc-group.ro',...loginUsers.filter(u=>u.pontajApprover===true&&u.email).map(u=>u.email.trim())];
   let to;
   if(requesterEmail){
     to = [...fixed, 'office@shc-group.ro', requesterEmail];
