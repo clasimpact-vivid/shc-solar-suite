@@ -220,6 +220,7 @@ a:hover{color:#fbbf24;}
             <div class="field" style="flex:1;min-width:120px;"><label>De la</label><input type="text" id="lvFltFrom" class="form-input" placeholder="ZZ/LL/AAAA" maxlength="10"></div>
             <div class="field" style="flex:1;min-width:120px;"><label>Până la</label><input type="text" id="lvFltTo" class="form-input" placeholder="ZZ/LL/AAAA" maxlength="10"></div>
             <div class="field" style="flex:1;min-width:130px;"><label>Status</label><select id="lvFltStatus" class="form-select"><option value="">Toate</option><option value="A">Aprobate</option><option value="P">În așteptare</option><option value="R">Respinse</option></select></div>
+            <div class="field" style="flex:1;min-width:150px;"><label>Firma</label><select id="lvFltFirma" class="form-select"><option value="">Toate firmele</option></select></div>
             <div class="field" style="flex:1;min-width:150px;"><label>Sortare</label><select id="lvFltSort" class="form-select"><option value="ts">Data depunerii (recente)</option><option value="from">Începutul perioadei</option><option value="name">Coleg (A–Z)</option></select></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
@@ -503,6 +504,10 @@ a:hover{color:#fbbf24;}
           <label>Angajat</label>
           <select id="exportUser"></select>
         </div>
+        <div class="field" id="exportFirmaField" style="display:none;">
+          <label>Firma (pentru „Toată echipa”)</label>
+          <select id="exportFirma"><option value="">Toate firmele</option></select>
+        </div>
         <div class="row2">
           <div class="field">
             <label>De la data</label>
@@ -697,6 +702,8 @@ function loadFirebase(){
         return order(a)-order(b);
       });
     }
+    if(Array.isArray(cfg.companies)&&cfg.companies.length) COMPANIES=cfg.companies.filter(c=>c&&c.id);
+    try{ populateFirmaSelects(); }catch(e){}
     if(cfg.adminPw) adminPw=cfg.adminPw;
     if(cfg.adminPin) adminPin=cfg.adminPin;
     if(cfg.fieldWorkers&&Array.isArray(cfg.fieldWorkers)&&cfg.fieldWorkers.length){ if(!_fwWriting) fieldWorkers=cfg.fieldWorkers; }
@@ -756,6 +763,24 @@ function savePlan(weekKey,plan){ if(db) db.ref('solarcrm_v2/pontajPlans/'+weekKe
 function isFieldWorker(){ return !!currentUser && currentUser.isField===true; }
 let leaveReqs=[], probReports=[];
 const LEAVE_LABELS={CO:'Concediu de odihnă',CM:'Concediu medical',IV:'Învoire / liber o zi',LN:'Liber neplătit'};
+// 04.12.2026: firme angajatoare. Implicit Smart House Color; lista se poate suprascrie din solarcrm_v2/config/companies.
+let COMPANIES=[
+  {id:'shc',name:'SC Smart House Color SRL',short:'Smart House Color',cui:'RO37283429',reg:'J2017000477024',addr:'Str. Timotei Cipariu nr. 3, Arad',logo:true},
+  {id:'niv',name:'SC New Intelligent Vision SRL',short:'New Intelligent Vision',cui:'RO42267837',reg:'',addr:'Str. Zarandului nr. 55A, Arad',logo:false}
+];
+function companyById(id){ return COMPANIES.find(c=>c.id===id)||COMPANIES[0]; }
+function personById(id){ return (loginUsers||[]).find(u=>u.id===id)||((typeof fieldWorkers!=='undefined'&&fieldWorkers)?fieldWorkers:[]).find(f=>f.id===id)||null; }
+function firmaOfUser(id){ const p=personById(id); return (p&&p.firma)||'shc'; }
+function firmaOfLeave(l){ return (l&&l.firma)||firmaOfUser(l&&l.userId); }
+function companyLine(c){ return [c.cui?('CUI '+c.cui):'',c.reg||'',c.addr||''].filter(Boolean).join(' · '); }
+function populateFirmaSelects(){
+  ['lvFltFirma','exportFirma'].forEach(id=>{
+    const sel=document.getElementById(id); if(!sel) return;
+    const cur=sel.value;
+    sel.innerHTML='<option value="">Toate firmele</option>'+COMPANIES.map(c=>'<option value="'+c.id+'">'+esc(c.short||c.name)+'</option>').join('');
+    sel.value=COMPANIES.some(c=>c.id===cur)?cur:'';
+  });
+}
 function saveLeave(l){ if(db) db.ref('solarcrm_v2/pontajLeave/'+l.id).set(l); else { leaveReqs=[l,...leaveReqs.filter(x=>x.id!==l.id)]; renderCereri(); } }
 function saveProb(p){ if(db) db.ref('solarcrm_v2/pontajProbs/'+p.id).set(p); else { probReports=[p,...probReports.filter(x=>x.id!==p.id)]; renderCereri(); } }
 let tasks=[]; let taskView='board'; let taskSearchQuery=''; let taskPriorityFilter=null; let taskMineOnly=false;
@@ -825,6 +850,7 @@ function populateLoginUsers(){
 function resetRestrictedTabs(){
   ['tabTeamBtn','tabMapBtn','tabMyWeekBtn','tabAlerteBtn'].forEach(id=>{ document.getElementById(id).style.display='none'; });
   document.getElementById('exportUserField').style.display='none';
+  document.getElementById('exportFirmaField').style.display='none';
   document.getElementById('tabExportBtn').style.display='';
   document.getElementById('tabPvBtn').style.display='';
   document.getElementById('tabCereriBtn').style.display='';
@@ -852,6 +878,7 @@ function completeLoginAsOffice(u){
     document.getElementById('tabTeamBtn').style.display='';
     document.getElementById('tabMapBtn').style.display='';
     document.getElementById('exportUserField').style.display='';
+    document.getElementById('exportFirmaField').style.display='';
   }
   document.getElementById('tabPlannerBtn').style.display='';
   document.getElementById('btnDeleteAllPontaj').style.display=isSuperAdminPontaj()?'':'none';
@@ -1328,6 +1355,7 @@ function renderFieldWorkersList(){
       row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1a2740;';
       row.innerHTML='<span style="width:28px;height:28px;border-radius:50%;background:'+fwAvatarColor(f.name)+'33;color:'+fwAvatarColor(f.name)+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;">'+initials(f.name)+'</span>'+
         '<span style="flex:1;font-size:13px;color:#e2e8f0;font-weight:600;">'+f.name+'</span>'+
+        '<button data-firma="'+f.id+'" class="btn btn-ghost btn-sm" title="Firma angajatoare (apasă pentru a schimba)" style="font-size:11px;font-weight:700;">'+esc(companyById(f.firma||'shc').short)+'</button>'+
         '<span style="background:#0d1b2e;color:#f59e0b;font-weight:800;font-size:13px;padding:4px 10px;border-radius:7px;letter-spacing:1px;">'+f.pin+'</span>'+
         '<button data-regen="'+f.id+'" class="btn btn-ghost btn-sm" title="Regenerează codul">🔄</button>'+
         '<button data-fid="'+f.id+'" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:14px;">🗑</button>';
@@ -1340,6 +1368,15 @@ function renderFieldWorkersList(){
       fieldWorkers=fieldWorkers.filter(f=>f.id!==b.dataset.fid);
       teams.forEach(t=>{ t.memberIds=(t.memberIds||[]).filter(id=>id!==b.dataset.fid); });
       saveFieldWorkers(); saveTeams(); renderFieldWorkersList(); renderPlanner();
+    });
+  });
+  wrap.querySelectorAll('button[data-firma]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const f=fieldWorkers.find(x=>x.id===b.dataset.firma); if(!f) return;
+      const i=COMPANIES.findIndex(c=>c.id===(f.firma||'shc'));
+      const next=COMPANIES[(i+1)%COMPANIES.length];
+      if(!confirm('Muncitorul '+f.name+' trece la firma '+next.name+'?')) return;
+      f.firma=next.id; saveFieldWorkers(); renderFieldWorkersList();
     });
   });
   wrap.querySelectorAll('button[data-regen]').forEach(b=>{
@@ -2214,7 +2251,7 @@ function renderCereri(){
       const st=l.status==='A'?'<span class="badge badge-green">Aprobat</span>':l.status==='R'?'<span class="badge badge-red">Respins</span>':'<span class="badge badge-amber">În așteptare</span>';
       const sentDt=l.ts?new Date(l.ts):null;
       const sentStr=sentDt?(sentDt.toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+sentDt.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit',hour12:false})):'—';
-      html+='<tr>'+(admin?'<td>'+(l.userName||'—')+'</td>':'')+'<td>'+(LEAVE_LABELS[l.type]||l.type)+'</td><td>'+isoToDmy(l.from)+' – '+isoToDmy(l.to)+' ('+countWorkingDays(l.from,l.to)+' zile lucrătoare)</td><td style="white-space:nowrap;color:#94a3b8;font-size:12px;">'+sentStr+'</td><td>'+(l.reason||'—')+(l.note?'<div style="margin-top:4px;font-size:11.5px;color:#fbbf24;">📝 '+l.note+(l.noteBy?' <span style="color:#64748b;">— '+l.noteBy+'</span>':'')+'</div>':'')+(l.decidedBy?'<div style="font-size:10.5px;color:#64748b;margin-top:2px;">Decis de '+l.decidedBy+'</div>':'')+'</td><td>'+st+'</td>';
+      html+='<tr>'+(admin?'<td>'+(l.userName||'—')+(firmaOfLeave(l)!=='shc'?' <span class="badge" style="background:#1e3a5f;color:#cbd5e1;font-size:10px;">'+esc(companyById(firmaOfLeave(l)).short)+'</span>':'')+'</td>':'')+'<td>'+(LEAVE_LABELS[l.type]||l.type)+'</td><td>'+isoToDmy(l.from)+' – '+isoToDmy(l.to)+' ('+countWorkingDays(l.from,l.to)+' zile lucrătoare)</td><td style="white-space:nowrap;color:#94a3b8;font-size:12px;">'+sentStr+'</td><td>'+(l.reason||'—')+(l.note?'<div style="margin-top:4px;font-size:11.5px;color:#fbbf24;">📝 '+l.note+(l.noteBy?' <span style="color:#64748b;">— '+l.noteBy+'</span>':'')+'</div>':'')+(l.decidedBy?'<div style="font-size:10.5px;color:#64748b;margin-top:2px;">Decis de '+l.decidedBy+'</div>':'')+'</td><td>'+st+'</td>';
       if(admin){
         html+='<td style="white-space:nowrap;">'+(l.status!=='A'?'<button class="btn btn-sm" title="Aprobă" data-approve="'+l.id+'" style="background:#16a34a;color:#fff;margin-right:4px;">✓</button>':'')+(l.status!=='R'?'<button class="btn btn-sm" title="Respinge" data-reject="'+l.id+'" style="background:#dc2626;color:#fff;margin-right:4px;">✕</button>':'')+'<button class="btn btn-sm" title="Modifică" data-edit="'+l.id+'" style="background:#2563eb;color:#fff;margin-right:4px;">✎</button><button class="btn btn-sm" title="Adnotare" data-note="'+l.id+'" style="background:#b45309;color:#fff;margin-right:4px;">📝</button><button class="btn btn-sm" title="PDF" data-pdf="'+l.id+'" style="background:#334155;color:#fff;">🖨</button></td>';
       }
@@ -2269,12 +2306,13 @@ function renderCereri(){
 
 function getLeaveFilter(){
   const g=id=>document.getElementById(id);
-  return {from:dmyToIso((g('lvFltFrom')||{}).value||''), to:dmyToIso((g('lvFltTo')||{}).value||''), status:(g('lvFltStatus')||{}).value||'', sort:(g('lvFltSort')||{}).value||'ts'};
+  return {from:dmyToIso((g('lvFltFrom')||{}).value||''), to:dmyToIso((g('lvFltTo')||{}).value||''), status:(g('lvFltStatus')||{}).value||'', firma:(g('lvFltFirma')||{}).value||'', sort:(g('lvFltSort')||{}).value||'ts'};
 }
 function getFilteredLeaves(){
   const f=getLeaveFilter();
   let arr=leaveReqs.filter(l=>{
     if(f.status && l.status!==f.status) return false;
+    if(f.firma && firmaOfLeave(l)!==f.firma) return false;
     if(f.from && l.to<f.from) return false;
     if(f.to && l.from>f.to) return false;
     return true;
@@ -2284,11 +2322,11 @@ function getFilteredLeaves(){
 }
 function leavePeriodLabel(f){ return (f.from?isoToDmy(f.from):'început')+' – '+(f.to?isoToDmy(f.to):'prezent'); }
 function exportLeaveListPdf(){
-  const f=getLeaveFilter(); const arr=getFilteredLeaves();
+  const f=getLeaveFilter(); const arr=getFilteredLeaves(); const _lc=f.firma?companyById(f.firma):null;
   if(!arr.length){ alert('Nicio cerere în perioada/filtrul selectat.'); return; }
   const stL=x=>x==='A'?'Aprobată':x==='R'?'Respinsă':'În așteptare';
-  const rows=arr.map((l,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(l.userName||'')+'</td><td>'+esc(LEAVE_LABELS[l.type]||l.type)+'</td><td>'+isoToDmy(l.from)+' – '+isoToDmy(l.to)+'</td><td style="text-align:center;">'+countWorkingDays(l.from,l.to)+'</td><td>'+stL(l.status)+'</td><td>'+esc(l.decidedBy||'')+'</td><td>'+esc(l.note||l.reason||'')+'</td></tr>').join('');
-  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cereri concediu '+leavePeriodLabel(f)+'</title><style>@page{size:A4 landscape;margin:14mm;}body{font-family:Arial,sans-serif;color:#0f172a;font-size:11.5px;}.hdr{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;}.hdr img{width:44px;height:44px;object-fit:contain;}h1{font-size:18px;margin:2px 0 0;text-transform:uppercase;letter-spacing:.03em;}.co{font-size:10.5px;color:#475569;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}table{width:100%;border-collapse:collapse;}th{background:#0f172a;color:#fff;text-align:left;padding:6px;font-size:10.5px;}td{padding:6px;border-bottom:1px solid #e2e8f0;vertical-align:top;}tr:nth-child(even) td{background:#f8fafc;}.meta{margin-bottom:10px;color:#334155;}.foot{margin-top:18px;font-size:9.5px;color:#94a3b8;text-align:center;}</style></head><body><div class="hdr"><img src="'+LOGO_DATA_URI+'"><div><div class="co">SC Smart House Color SRL — SHC Group</div><h1>Registru cereri de concediu</h1></div></div><div class="meta">Perioadă: <b>'+leavePeriodLabel(f)+'</b> · Status: <b>'+(f.status?stL(f.status):'toate')+'</b> · Total cereri: <b>'+arr.length+'</b></div><table><thead><tr><th>#</th><th>Angajat</th><th>Tip</th><th>Perioadă</th><th>Zile lucr.</th><th>Status</th><th>Decis de</th><th>Observații</th></tr></thead><tbody>'+rows+'</tbody></table><div class="foot">Generat automat — SHC Solar Suite / Pontaj — '+new Date().toLocaleDateString('ro-RO')+'</div><script>window.onload=function(){setTimeout(function(){window.focus();window.print();},300);};</'+'script></body></html>';
+  const rows=arr.map((l,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(l.userName||'')+(_lc?'':'<div style="font-size:9.5px;color:#64748b;">'+esc(companyById(firmaOfLeave(l)).short)+'</div>')+'</td><td>'+esc(LEAVE_LABELS[l.type]||l.type)+'</td><td>'+isoToDmy(l.from)+' – '+isoToDmy(l.to)+'</td><td style="text-align:center;">'+countWorkingDays(l.from,l.to)+'</td><td>'+stL(l.status)+'</td><td>'+esc(l.decidedBy||'')+'</td><td>'+esc(l.note||l.reason||'')+'</td></tr>').join('');
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cereri concediu '+leavePeriodLabel(f)+'</title><style>@page{size:A4 landscape;margin:14mm;}body{font-family:Arial,sans-serif;color:#0f172a;font-size:11.5px;}.hdr{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;}.hdr img{width:44px;height:44px;object-fit:contain;}h1{font-size:18px;margin:2px 0 0;text-transform:uppercase;letter-spacing:.03em;}.co{font-size:10.5px;color:#475569;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}table{width:100%;border-collapse:collapse;}th{background:#0f172a;color:#fff;text-align:left;padding:6px;font-size:10.5px;}td{padding:6px;border-bottom:1px solid #e2e8f0;vertical-align:top;}tr:nth-child(even) td{background:#f8fafc;}.meta{margin-bottom:10px;color:#334155;}.foot{margin-top:18px;font-size:9.5px;color:#94a3b8;text-align:center;}</style></head><body><div class="hdr">'+(_lc&&!_lc.logo?'':'<img src="'+LOGO_DATA_URI+'">')+'<div><div class="co">'+(_lc?esc(_lc.name)+(_lc.id==='shc'?' — SHC Group':''):'Toate firmele (Smart House Color, New Intelligent Vision)')+'</div><h1>Registru cereri de concediu</h1>'+(_lc?'<div style="font-size:10.5px;color:#64748b;">'+esc(companyLine(_lc))+'</div>':'')+'</div></div><div class="meta">Perioadă: <b>'+leavePeriodLabel(f)+'</b> · Status: <b>'+(f.status?stL(f.status):'toate')+'</b> · Total cereri: <b>'+arr.length+'</b></div><table><thead><tr><th>#</th><th>Angajat</th><th>Tip</th><th>Perioadă</th><th>Zile lucr.</th><th>Status</th><th>Decis de</th><th>Observații</th></tr></thead><tbody>'+rows+'</tbody></table><div class="foot">Generat automat — SHC Solar Suite / Pontaj — '+new Date().toLocaleDateString('ro-RO')+'</div><script>window.onload=function(){setTimeout(function(){window.focus();window.print();},300);};</'+'script></body></html>';
   const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   const w=window.open(url,'_blank'); if(!w) alert('Permiteți ferestrele pop-up pentru a deschide PDF-ul.');
   setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -2296,7 +2334,7 @@ function exportLeaveListPdf(){
 function exportLeaveCentralizator(){
   const f=getLeaveFilter();
   if(!f.from||!f.to){ alert('Pentru centralizator selectează perioada (De la / Până la).'); return; }
-  const approved=leaveReqs.filter(l=>l.status==='A' && l.from<=f.to && l.to>=f.from);
+  const approved=leaveReqs.filter(l=>l.status==='A' && l.from<=f.to && l.to>=f.from && (!f.firma||firmaOfLeave(l)===f.firma));
   if(!approved.length){ alert('Niciun concediu aprobat în această perioadă.'); return; }
   const types=Object.keys(LEAVE_LABELS);
   const per={};
@@ -2304,17 +2342,17 @@ function exportLeaveCentralizator(){
     const a=l.from<f.from?f.from:l.from, b=l.to>f.to?f.to:l.to;
     const d=countWorkingDays(a,b);
     const k=l.userId||l.userName;
-    per[k]=per[k]||{name:l.userName||k, byType:{}, total:0, items:[]};
+    per[k]=per[k]||{name:l.userName||k, firma:companyById(firmaOfLeave(l)).short, byType:{}, total:0, items:[]};
     per[k].byType[l.type]=(per[k].byType[l.type]||0)+d; per[k].total+=d;
     per[k].items.push(isoToDmy(a)+'-'+isoToDmy(b));
   });
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  let csv=q('Centralizator concedii aprobate — perioada '+leavePeriodLabel(f))+'\n\n';
-  csv+=['Angajat',...types.map(t=>LEAVE_LABELS[t]+' (zile lucr.)'),'Total zile lucrătoare','Intervale'].map(q).join(',')+'\n';
+  let csv=q('Centralizator concedii aprobate — perioada '+leavePeriodLabel(f))+'\n'+q('Firma: '+(f.firma?companyById(f.firma).name+' ('+companyLine(companyById(f.firma))+')':'toate firmele'))+'\n\n';
+  csv+=['Angajat','Firma',...types.map(t=>LEAVE_LABELS[t]+' (zile lucr.)'),'Total zile lucrătoare','Intervale'].map(q).join(',')+'\n';
   const list=Object.values(per).sort((a,b)=>a.name.localeCompare(b.name,'ro'));
   const tot={}; let grand=0;
-  list.forEach(p=>{ types.forEach(t=>tot[t]=(tot[t]||0)+(p.byType[t]||0)); grand+=p.total; csv+=[p.name,...types.map(t=>p.byType[t]||0),p.total,p.items.join('; ')].map(q).join(',')+'\n'; });
-  csv+=['TOTAL',...types.map(t=>tot[t]||0),grand,''].map(q).join(',')+'\n';
+  list.forEach(p=>{ types.forEach(t=>tot[t]=(tot[t]||0)+(p.byType[t]||0)); grand+=p.total; csv+=[p.name,p.firma,...types.map(t=>p.byType[t]||0),p.total,p.items.join('; ')].map(q).join(',')+'\n'; });
+  csv+=['TOTAL','',...types.map(t=>tot[t]||0),grand,''].map(q).join(',')+'\n';
   csv+='\n'+q('Detaliu cereri')+'\n'+['Angajat','Tip','De la','Până la','Zile lucr. în perioadă','Aprobat de','Observații'].map(q).join(',')+'\n';
   approved.slice().sort((a,b)=>(a.userName||'').localeCompare(b.userName||'','ro')||a.from.localeCompare(b.from)).forEach(l=>{
     const a=l.from<f.from?f.from:l.from, b=l.to>f.to?f.to:l.to;
@@ -2322,21 +2360,22 @@ function exportLeaveCentralizator(){
   });
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
-  a.download='Centralizator_concedii_'+f.from+'_'+f.to+'.csv';
+  a.download='Centralizator_concedii_'+(f.firma?companyById(f.firma).short.replace(/\s+/g,'_')+'_':'')+f.from+'_'+f.to+'.csv';
   document.body.appendChild(a); a.click(); a.remove();
 }
 ['lvFltFrom','lvFltTo'].forEach(id=>{ try{ addDateMask(id); addCalendarPicker(id); }catch(e){} const el=document.getElementById(id); if(el){ el.addEventListener('input',()=>{ if(!el.value||dmyToIso(el.value)) renderCereri(); }); el.addEventListener('change',renderCereri); } });
-['lvFltStatus','lvFltSort'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('change',renderCereri); });
+['lvFltStatus','lvFltFirma','lvFltSort'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('change',renderCereri); });
 document.getElementById('btnLvExportPdf').addEventListener('click',exportLeaveListPdf);
+try{ populateFirmaSelects(); }catch(e){}
 document.getElementById('btnLvExportXls').addEventListener('click',exportLeaveCentralizator);
-document.getElementById('btnLvFltReset').addEventListener('click',()=>{ ['lvFltFrom','lvFltTo'].forEach(id=>document.getElementById(id).value=''); document.getElementById('lvFltStatus').value=''; document.getElementById('lvFltSort').value='ts'; renderCereri(); });
+document.getElementById('btnLvFltReset').addEventListener('click',()=>{ ['lvFltFrom','lvFltTo'].forEach(id=>document.getElementById(id).value=''); document.getElementById('lvFltStatus').value=''; document.getElementById('lvFltFirma').value=''; document.getElementById('lvFltSort').value='ts'; renderCereri(); });
 document.getElementById('btnSubmitLeave').addEventListener('click',()=>{
   const type=document.getElementById('leaveType').value;
   const from=dmyToIso(document.getElementById('leaveFrom').value);
   const to=dmyToIso(document.getElementById('leaveTo').value);
   const reason=document.getElementById('leaveReason').value.trim();
   if(!from||!to){ alert('Completează perioada (de la / până la).'); return; }
-  const l={id:'lv_'+uid(),userId:currentUser.id,userName:currentUser.name,type,from,to,reason,status:'P',ts:Date.now()};
+  const l={id:'lv_'+uid(),userId:currentUser.id,userName:currentUser.name,firma:currentUser.firma||firmaOfUser(currentUser.id),type,from,to,reason,status:'P',ts:Date.now()};
   saveLeave(l);
   document.getElementById('leaveFrom').value=''; document.getElementById('leaveTo').value=''; document.getElementById('leaveReason').value='';
 });
@@ -2473,10 +2512,11 @@ document.getElementById('btnExportCsv').addEventListener('click',()=>{
   if(!dateFrom||!dateTo){ alert('Selectează ambele date (de la / până la).'); return; }
   const targetUserId = canViewTeam() ? document.getElementById('exportUser').value : currentUser.id;
   const exportAll = targetUserId==='__ALL__';
+  const expFirma = exportAll ? ((document.getElementById('exportFirma')||{}).value||'') : '';
   const u=exportAll?null:getUserById(targetUserId);
-  const mine=Object.values(records).filter(r=>(exportAll||r.userId===targetUserId) && r.date>=dateFrom && r.date<=dateTo).sort((a,b)=>recName(a).localeCompare(recName(b),'ro')||a.date.localeCompare(b.date));
+  const mine=Object.values(records).filter(r=>(exportAll||r.userId===targetUserId) && (!expFirma||firmaOfUser(r.userId)===expFirma) && r.date>=dateFrom && r.date<=dateTo).sort((a,b)=>recName(a).localeCompare(recName(b),'ro')||a.date.localeCompare(b.date));
   // Cereri de concediu/învoire aprobate, pentru a marca zilele fără pontaj dar cu absență motivată
-  const approvedLeaves=leaveReqs.filter(l=>(exportAll||l.userId===targetUserId) && l.status==='A');
+  const approvedLeaves=leaveReqs.filter(l=>(exportAll||l.userId===targetUserId) && (!expFirma||firmaOfLeave(l)===expFirma) && l.status==='A');
   function leaveTypeFor(dateIso,userId){
     const lv=approvedLeaves.find(l=>(exportAll?l.userId===userId:true) && dateIso>=l.from && dateIso<=l.to);
     return lv ? (LEAVE_LABELS[lv.type]||lv.type) : '';
@@ -2528,6 +2568,7 @@ document.getElementById('btnExportCsv').addEventListener('click',()=>{
   });
   _flushGrp();
   csv+='\n========== TOTAL GENERAL ('+isoToDmy(dateFrom)+' - '+isoToDmy(dateTo)+') ==========\n';
+  csv+='Firma,"'+(expFirma?companyById(expFirma).name:(exportAll?'toate firmele':companyById(firmaOfUser(targetUserId)).name))+'"\n';
   csv+='Angajați în export,'+new Set(mine.map(r=>recName(r))).size+'\n';
   csv+='Total zile lucrate,'+workedDays+'\n';
   csv+='Total ore lucrate,'+grandHrs.toFixed(2)+'\n';
@@ -2558,7 +2599,7 @@ document.getElementById('btnExportCsv').addEventListener('click',()=>{
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='Pontaj_'+(exportAll?'TOATA_ECHIPA':(u?u.name.replace(/\s+/g,'_'):targetUserId))+'_'+dateFrom+'_'+dateTo+'.csv';
+  a.download='Pontaj_'+(expFirma?companyById(expFirma).short.replace(/\s+/g,'_')+'_':'')+(exportAll?'TOATA_ECHIPA':(u?u.name.replace(/\s+/g,'_'):targetUserId))+'_'+dateFrom+'_'+dateTo+'.csv';
   a.click();
 });
 
@@ -2604,6 +2645,7 @@ function exportLeavePdf(l){
   const submittedStr=l.ts?new Date(l.ts).toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
   const statusLabel=l.status==='A'?'APROBATĂ':l.status==='R'?'RESPINSĂ':'ÎN AȘTEPTARE';
   const statusColor=l.status==='A'?'#16a34a':l.status==='R'?'#dc2626':'#d97706';
+  const _c=companyById(firmaOfLeave(l));
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cerere de concediu — ${esc(l.userName||'')}</title>
   <style>
     @page{size:A4;margin:20mm 22mm;}
@@ -2624,9 +2666,10 @@ function exportLeavePdf(l){
     .foot{margin-top:80px;font-size:10.5px;color:#94a3b8;text-align:center;}
   </style></head><body>
     <div class="hdr">
-      <img src="${LOGO_DATA_URI}" alt="logo">
+      ${_c.logo?`<img src="${LOGO_DATA_URI}" alt="logo">`:''}
       <div>
-        <div class="co">SC Smart House Color SRL — SHC Group</div>
+        <div class="co">${esc(_c.name)}${_c.id==='shc'?' — SHC Group':''}</div>
+        <div style="font-size:11px;color:#64748b;">${esc(companyLine(_c))}</div>
         <h1>Cerere de concediu</h1>
       </div>
     </div>
@@ -2639,7 +2682,7 @@ function exportLeavePdf(l){
       <tr><td class="k">Status</td><td class="v"><span class="status">${statusLabel}</span></td></tr>
     </table>
     <div class="body-text">
-      Subsemnatul/subsemnata <strong>${esc(l.userName||'')}</strong>, angajat/ă al/a SC Smart House Color SRL, solicit prin prezenta acordarea perioadei de mai sus, conform tipului menționat.
+      Subsemnatul/subsemnata <strong>${esc(l.userName||'')}</strong>, angajat/ă al/a ${esc(_c.name)}, solicit prin prezenta acordarea perioadei de mai sus, conform tipului menționat.
     </div>
     <div class="sig">
       <div>Solicitant<div class="line">${esc(l.userName||'')}</div></div>

@@ -1288,6 +1288,12 @@ AVRAMUT	SORIN-ILIE	Electrician" style="width:100%;min-height:220px;font-family:m
             </select>
           </div>
           <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;">Firma angajatoare</label>
+            <select value="{{ umForm.firma }}" onChange="{{ onUmFirma }}" style="width:100%;padding:9px 11px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;color:#0f172a;background:#fff;cursor:pointer;">
+              <option value="shc">Smart House Color SRL</option><option value="niv">New Intelligent Vision SRL</option>
+            </select>
+          </div>
+          <div>
             <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;">Parolă * <span style="font-weight:400;color:#94a3b8;">(min. 4 caractere)</span></label>
             <input type="password" value="{{ umForm.password }}" onChange="{{ onUmPassword }}" placeholder="••••••••" style="width:100%;padding:9px 11px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;color:#0f172a;background:#fff;">
           </div>
@@ -1370,6 +1376,12 @@ AVRAMUT	SORIN-ILIE	Electrician" style="width:100%;min-height:220px;font-family:m
             <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;">Rol</label>
             <select value="{{ umForm.role }}" onChange="{{ onUmRole }}" style="width:100%;padding:9px 11px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;color:#0f172a;background:#fff;cursor:pointer;">
               <option value="Tehnician">Tehnician</option><option value="Vânzări">Vânzări</option><option value="Backoffice">Backoffice</option><option value="Manager">Manager</option><option value="Administrator">Administrator</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;">Firma angajatoare</label>
+            <select value="{{ umForm.firma }}" onChange="{{ onUmFirma }}" style="width:100%;padding:9px 11px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;color:#0f172a;background:#fff;cursor:pointer;">
+              <option value="shc">Smart House Color SRL</option><option value="niv">New Intelligent Vision SRL</option>
             </select>
           </div>
           <div>
@@ -1791,7 +1803,7 @@ const APP_ROLE_TEMPLATES = {
   agent:{appCrm:true,appCalculator:true,appPlanificare:false,appVizita:false,appPontaj:true},
   birou:{appCrm:true,appCalculator:true,appPlanificare:true,appVizita:true,appPontaj:true},
 };
-const EMPTY_UM_FORM = {name:'',email:'',role:'Tehnician',password:'',password2:'',oldPw:'',pin:'',isSuperAdmin:false,segPV:true,segInverter:true,segBaterie:true,segBESS:false,notifSolarCRM:true,notifPlanificare:false,notifVizita:false,notifPontaj:false,roleTemplate:'birou',appCrm:true,appCalculator:true,appPlanificare:true,appVizita:true,appPontaj:true};
+const EMPTY_UM_FORM = {name:'',email:'',role:'Tehnician',firma:'shc',password:'',password2:'',oldPw:'',pin:'',isSuperAdmin:false,segPV:true,segInverter:true,segBaterie:true,segBESS:false,notifSolarCRM:true,notifPlanificare:false,notifVizita:false,notifPontaj:false,roleTemplate:'birou',appCrm:true,appCalculator:true,appPlanificare:true,appVizita:true,appPontaj:true};
 function genUniquePin5(existingUsers){ let p; const used=new Set((existingUsers||[]).map(u=>u.pin).filter(Boolean)); do{ p=String(Math.floor(1000+Math.random()*9000)); }while(used.has(p)); return p; }
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
@@ -2857,7 +2869,7 @@ class Component extends DCLogic {
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pinuri-angajati.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   }
   umChangeAdminPw(){ this.setState({userMgmtMode:'changepw',umForm:{...EMPTY_UM_FORM,pin:this.adminPin}}); }
-  umStartEdit(userId){ const u=this.state.users.find(x=>x.id===userId); if(!u)return; const seg=u.segmente||['PV','Inverter','Baterie']; const nf=u.notif||{}; const ap=u.apps||{crm:true,calculator:true,planificare:true,vizita:true,pontaj:true}; this.setState({userMgmtMode:'edit',editingUserId:userId,umErrMsg:'',umForm:{...EMPTY_UM_FORM,name:u.name,email:u.email||'',role:u.role,isSuperAdmin:!!u.isSuperAdmin,pin:u.pin||'',pontajHR:!!u.pontajHR,pontajPlanner:!!u.pontajPlanner,segPV:seg.includes('PV'),segInverter:seg.includes('Inverter'),segBaterie:seg.includes('Baterie'),segBESS:seg.includes('BESS'),notifSolarCRM:nf.solarcrm!==false,notifPlanificare:!!nf.planificare,notifVizita:!!nf.vizita,notifPontaj:!!nf.pontaj,appCrm:ap.crm!==false,appCalculator:ap.calculator!==false,appPlanificare:ap.planificare!==false,appVizita:ap.vizita!==false,appPontaj:ap.pontaj!==false}}); }
+  umStartEdit(userId){ const u=this.state.users.find(x=>x.id===userId); if(!u)return; const seg=u.segmente||['PV','Inverter','Baterie']; const nf=u.notif||{}; const ap=u.apps||{crm:true,calculator:true,planificare:true,vizita:true,pontaj:true}; this.setState({userMgmtMode:'edit',editingUserId:userId,umErrMsg:'',umForm:{...EMPTY_UM_FORM,name:u.name,email:u.email||'',role:u.role,firma:u.firma||'shc',isSuperAdmin:!!u.isSuperAdmin,pin:u.pin||'',pontajHR:!!u.pontajHR,pontajPlanner:!!u.pontajPlanner,segPV:seg.includes('PV'),segInverter:seg.includes('Inverter'),segBaterie:seg.includes('Baterie'),segBESS:seg.includes('BESS'),notifSolarCRM:nf.solarcrm!==false,notifPlanificare:!!nf.planificare,notifVizita:!!nf.vizita,notifPontaj:!!nf.pontaj,appCrm:ap.crm!==false,appCalculator:ap.calculator!==false,appPlanificare:ap.planificare!==false,appVizita:ap.vizita!==false,appPontaj:ap.pontaj!==false}}); }
   setUmForm(k,v){ this.setState(s=>({umForm:{...s.umForm,[k]:v}})); }
 
   umSaveAdd(){
@@ -2870,7 +2882,7 @@ class Component extends DCLogic {
     const segmente=[umForm.segPV&&'PV',umForm.segInverter&&'Inverter',umForm.segBaterie&&'Baterie',umForm.segBESS&&'BESS'].filter(Boolean);
     const notif={solarcrm:!!umForm.notifSolarCRM,planificare:!!umForm.notifPlanificare,vizita:!!umForm.notifVizita,pontaj:!!umForm.notifPontaj};
     const apps={crm:!!umForm.appCrm,calculator:!!umForm.appCalculator,planificare:!!umForm.appPlanificare,vizita:!!umForm.appVizita,pontaj:!!umForm.appPontaj};
-    const user={id:'u'+Date.now(),name:umForm.name.trim(),email:umForm.email.trim(),role:umForm.role,color,password:umForm.password.trim(),pin:umForm.pin.trim()||genUniquePin5(users),isSuperAdmin:!!umForm.isSuperAdmin,pontajHR:!!umForm.pontajHR,pontajPlanner:!!umForm.pontajPlanner,segmente,notif,apps};
+    const user={id:'u'+Date.now(),name:umForm.name.trim(),email:umForm.email.trim(),role:umForm.role,firma:umForm.firma||'shc',color,password:umForm.password.trim(),pin:umForm.pin.trim()||genUniquePin5(users),isSuperAdmin:!!umForm.isSuperAdmin,pontajHR:!!umForm.pontajHR,pontajPlanner:!!umForm.pontajPlanner,segmente,notif,apps};
     const newUsers=[...users,user];
     this.setState({users:newUsers,userMgmtMode:'list',umForm:{...EMPTY_UM_FORM}});
     this.persist('users',null,newUsers);
@@ -2887,7 +2899,7 @@ class Component extends DCLogic {
       const segmente=[umForm.segPV&&'PV',umForm.segInverter&&'Inverter',umForm.segBaterie&&'Baterie',umForm.segBESS&&'BESS'].filter(Boolean);
       const notif={solarcrm:!!umForm.notifSolarCRM,planificare:!!umForm.notifPlanificare,vizita:!!umForm.notifVizita,pontaj:!!umForm.notifPontaj};
       const apps={crm:!!umForm.appCrm,calculator:!!umForm.appCalculator,planificare:!!umForm.appPlanificare,vizita:!!umForm.appVizita,pontaj:!!umForm.appPontaj};
-      const updated={...u,name:umForm.name.trim(),email:umForm.email.trim(),role:umForm.role,pin:umForm.pin.trim(),isSuperAdmin:!!umForm.isSuperAdmin,pontajHR:!!umForm.pontajHR,pontajPlanner:!!umForm.pontajPlanner,segmente,notif,apps};
+      const updated={...u,name:umForm.name.trim(),email:umForm.email.trim(),role:umForm.role,firma:umForm.firma||'shc',pin:umForm.pin.trim(),isSuperAdmin:!!umForm.isSuperAdmin,pontajHR:!!umForm.pontajHR,pontajPlanner:!!umForm.pontajPlanner,segmente,notif,apps};
       if(umForm.password.trim())updated.password=umForm.password.trim();
       return updated;
     });
@@ -3383,7 +3395,7 @@ class Component extends DCLogic {
       umGoAdd:()=>this.umGoAdd(),
       umChangeAdminPw:()=>this.umChangeAdminPw(),
       umSaveAdd:()=>this.umSaveAdd(),umSaveEdit:()=>this.umSaveEdit(),umSaveAdminPw:()=>this.umSaveAdminPw(),
-      onUmName:e=>this.setUmForm('name',e.target.value),onUmRole:e=>this.setUmForm('role',e.target.value),
+      onUmName:e=>this.setUmForm('name',e.target.value),onUmRole:e=>this.setUmForm('role',e.target.value),onUmFirma:e=>this.setUmForm('firma',e.target.value),
       onUmEmail:e=>this.setUmForm('email',e.target.value),
       onUmNotifCRM:e=>this.setUmForm('notifSolarCRM',e.target.checked),
       onUmNotifPlan:e=>this.setUmForm('notifPlanificare',e.target.checked),
