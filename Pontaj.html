@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pontaj — SHC Solar Suite</title>
+<script>try{ if(localStorage.getItem('shc_pontaj_theme')!=='dark') document.documentElement.classList.add('light'); }catch(e){ document.documentElement.classList.add('light'); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -104,6 +105,276 @@ tr:hover td{background:rgba(255,255,255,0.02);}
 ::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:3px;}
 a{color:#f59e0b;}
 a:hover{color:#fbbf24;}
+
+/* ── 04.12.2026: TEMA LUMINOASĂ (implicită). Tema închisă rămâne la butonul din bara de sus. ── */
+html.light body{background:#F8FAFC;color:#0F172A;}
+html.light #loginOverlay,html.light #pinOverlay{background:#F8FAFC;}
+html.light .login-card{background:#fff;border-color:#E2E8F0;box-shadow:0 8px 30px rgba(15,23,42,.08);}
+html.light #pinOverlay [style*="color:#f1f5f9" i],html.light #loginOverlay [style*="color:#f1f5f9" i]{color:#0F172A!important;}
+html.light #topBar{background:#0F172A;border-bottom-color:#0F172A;}
+html.light #tabBar{background:#fff;border-bottom:1px solid #E2E8F0;}
+html.light #tabBar button{color:#475569;}
+html.light #tabBar button.active{color:#0F172A;border-bottom-color:#F59E0B;}
+html.light .card{background:#fff;border-color:#E2E8F0;}
+html.light .section-title{color:#0F172A;}
+html.light .status-item{background:#F1F5F9;}
+html.light .status-label{color:#64748B;}
+html.light .status-value{color:#0F172A;}
+html.light .status-sub{color:#64748B;}
+html.light .form-select,html.light .form-input,html.light .field input,html.light .field select,html.light .field textarea,html.light .plan-cell select{background:#fff;color:#0F172A;border-color:#CBD5E1;}
+html.light .field label{color:#475569;}
+html.light .btn-ghost{color:#334155;border-color:#CBD5E1;background:#fff;}
+html.light th{color:#64748B;border-bottom-color:#E2E8F0;}
+html.light td{color:#0F172A;border-bottom-color:#E2E8F0;}
+html.light tr:hover td{background:#F8FAFC;}
+html.light .badge-green{background:#DCFCE7;color:#166534;}
+html.light .badge-amber{background:#FEF3C7;color:#92400E;}
+html.light .badge-red{background:#FEE2E2;color:#991B1B;}
+html.light .badge-gray{background:#F1F5F9;color:#475569;}
+html.light .job-chip{background:#F1F5F9;color:#0F172A;}
+html.light .modal-card{background:#fff;border-color:#E2E8F0;}
+html.light .modal-title{color:#0F172A;}
+html.light .modal-overlay{background:rgba(15,23,42,.45);}
+html.light .pin-key{background:#fff;border-color:#CBD5E1;color:#0F172A;}
+html.light .pin-dot{border-color:#0F172A;} html.light .pin-dot.filled{background:#0F172A;}
+html.light .leaflet-popup-content-wrapper,html.light .leaflet-popup-tip{background:#fff;color:#0F172A;}
+html.light a{color:#B45309;} html.light a:hover{color:#92400E;}
+html.light ::-webkit-scrollbar-thumb{background:#CBD5E1;}
+html.light #main [style*="background:#0d1b2e" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#0d1b2e" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #0d1b2e" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #0d1b2e" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#1e293b" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#1e293b" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #1e293b" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #1e293b" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#111d35" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#111d35" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #111d35" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #111d35" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#0f2942" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#0f2942" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #0f2942" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #0f2942" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#111827" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#111827" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #111827" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #111827" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#0f172a" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#0f172a" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #0f172a" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #0f172a" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#090f1c" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#090f1c" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #090f1c" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #090f1c" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#1a2740" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#1a2740" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #1a2740" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #1a2740" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#0a1628" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#0a1628" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #0a1628" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #0a1628" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#1e3a5f" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#1e3a5f" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #1e3a5f" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #1e3a5f" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background:#334155" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background:#334155" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light #main [style*="background: #334155" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]),
+html.light .modal-overlay [style*="background: #334155" i]:not([style*="color:#fff" i]):not([style*="color: #fff" i]){background:#F1F5F9!important;}
+html.light #main [style*="color:#f1f5f9" i],
+html.light .modal-overlay [style*="color:#f1f5f9" i],
+html.light #main [style*="color: #f1f5f9" i],
+html.light .modal-overlay [style*="color: #f1f5f9" i],
+html.light #main [style*="color:#e2e8f0" i],
+html.light .modal-overlay [style*="color:#e2e8f0" i],
+html.light #main [style*="color: #e2e8f0" i],
+html.light .modal-overlay [style*="color: #e2e8f0" i],
+html.light #main [style*="color:#cbd5e1" i],
+html.light .modal-overlay [style*="color:#cbd5e1" i],
+html.light #main [style*="color: #cbd5e1" i],
+html.light .modal-overlay [style*="color: #cbd5e1" i],
+html.light #main [style*="color:#fff7ed" i],
+html.light .modal-overlay [style*="color:#fff7ed" i],
+html.light #main [style*="color: #fff7ed" i],
+html.light .modal-overlay [style*="color: #fff7ed" i]{color:#0F172A!important;}
+html.light #main [style*="color:#94a3b8" i],
+html.light .modal-overlay [style*="color:#94a3b8" i],
+html.light #main [style*="color: #94a3b8" i],
+html.light .modal-overlay [style*="color: #94a3b8" i]{color:#475569!important;}
+html.light #main [style*="color:#ffcc00" i],
+html.light .modal-overlay [style*="color:#ffcc00" i],
+html.light #main [style*="color: #ffcc00" i],
+html.light .modal-overlay [style*="color: #ffcc00" i],
+html.light #main [style*="color:#fbbf24" i],
+html.light .modal-overlay [style*="color:#fbbf24" i],
+html.light #main [style*="color: #fbbf24" i],
+html.light .modal-overlay [style*="color: #fbbf24" i],
+html.light #main [style*="color:#f59e0b" i],
+html.light .modal-overlay [style*="color:#f59e0b" i],
+html.light #main [style*="color: #f59e0b" i],
+html.light .modal-overlay [style*="color: #f59e0b" i],
+html.light #main [style*="color:#fcd34d" i],
+html.light .modal-overlay [style*="color:#fcd34d" i],
+html.light #main [style*="color: #fcd34d" i],
+html.light .modal-overlay [style*="color: #fcd34d" i]{color:#B45309!important;}
+html.light #main [style*="color:#93c5fd" i],
+html.light .modal-overlay [style*="color:#93c5fd" i],
+html.light #main [style*="color: #93c5fd" i],
+html.light .modal-overlay [style*="color: #93c5fd" i],
+html.light #main [style*="color:#bae6fd" i],
+html.light .modal-overlay [style*="color:#bae6fd" i],
+html.light #main [style*="color: #bae6fd" i],
+html.light .modal-overlay [style*="color: #bae6fd" i],
+html.light #main [style*="color:#60a5fa" i],
+html.light .modal-overlay [style*="color:#60a5fa" i],
+html.light #main [style*="color: #60a5fa" i],
+html.light .modal-overlay [style*="color: #60a5fa" i]{color:#1D4ED8!important;}
+html.light #main [style*="color:#ddd6fe" i],
+html.light .modal-overlay [style*="color:#ddd6fe" i],
+html.light #main [style*="color: #ddd6fe" i],
+html.light .modal-overlay [style*="color: #ddd6fe" i],
+html.light #main [style*="color:#e9d5ff" i],
+html.light .modal-overlay [style*="color:#e9d5ff" i],
+html.light #main [style*="color: #e9d5ff" i],
+html.light .modal-overlay [style*="color: #e9d5ff" i],
+html.light #main [style*="color:#c4b5fd" i],
+html.light .modal-overlay [style*="color:#c4b5fd" i],
+html.light #main [style*="color: #c4b5fd" i],
+html.light .modal-overlay [style*="color: #c4b5fd" i]{color:#6D28D9!important;}
+html.light #main [style*="color:#fecaca" i],
+html.light .modal-overlay [style*="color:#fecaca" i],
+html.light #main [style*="color: #fecaca" i],
+html.light .modal-overlay [style*="color: #fecaca" i],
+html.light #main [style*="color:#f87171" i],
+html.light .modal-overlay [style*="color:#f87171" i],
+html.light #main [style*="color: #f87171" i],
+html.light .modal-overlay [style*="color: #f87171" i],
+html.light #main [style*="color:#fca5a5" i],
+html.light .modal-overlay [style*="color:#fca5a5" i],
+html.light #main [style*="color: #fca5a5" i],
+html.light .modal-overlay [style*="color: #fca5a5" i]{color:#B91C1C!important;}
+html.light #main [style*="color:#4ade80" i],
+html.light .modal-overlay [style*="color:#4ade80" i],
+html.light #main [style*="color: #4ade80" i],
+html.light .modal-overlay [style*="color: #4ade80" i],
+html.light #main [style*="color:#86efac" i],
+html.light .modal-overlay [style*="color:#86efac" i],
+html.light #main [style*="color: #86efac" i],
+html.light .modal-overlay [style*="color: #86efac" i]{color:#15803D!important;}
+html.light #main [style*="color:#06b6d4" i],
+html.light .modal-overlay [style*="color:#06b6d4" i],
+html.light #main [style*="color: #06b6d4" i],
+html.light .modal-overlay [style*="color: #06b6d4" i],
+html.light #main [style*="color:#67e8f9" i],
+html.light .modal-overlay [style*="color:#67e8f9" i],
+html.light #main [style*="color: #67e8f9" i],
+html.light .modal-overlay [style*="color: #67e8f9" i]{color:#0E7490!important;}
+html.light #main [style*="border:1px solid #1e3a5f" i],
+html.light .modal-overlay [style*="border:1px solid #1e3a5f" i],
+html.light #main [style*="border: 1px solid #1e3a5f" i],
+html.light .modal-overlay [style*="border: 1px solid #1e3a5f" i],
+html.light #main [style*="border:1px solid #334155" i],
+html.light .modal-overlay [style*="border:1px solid #334155" i],
+html.light #main [style*="border: 1px solid #334155" i],
+html.light .modal-overlay [style*="border: 1px solid #334155" i],
+html.light #main [style*="border:1px solid #1e293b" i],
+html.light .modal-overlay [style*="border:1px solid #1e293b" i],
+html.light #main [style*="border: 1px solid #1e293b" i],
+html.light .modal-overlay [style*="border: 1px solid #1e293b" i],
+html.light #main [style*="border:1px solid #1a2740" i],
+html.light .modal-overlay [style*="border:1px solid #1a2740" i],
+html.light #main [style*="border: 1px solid #1a2740" i],
+html.light .modal-overlay [style*="border: 1px solid #1a2740" i],
+html.light #main [style*="border:1.5px solid #334155" i],
+html.light .modal-overlay [style*="border:1.5px solid #334155" i],
+html.light #main [style*="border: 1.5px solid #334155" i],
+html.light .modal-overlay [style*="border: 1.5px solid #334155" i],
+html.light #main [style*="border:1.5px solid #1e3a5f" i],
+html.light .modal-overlay [style*="border:1.5px solid #1e3a5f" i],
+html.light #main [style*="border: 1.5px solid #1e3a5f" i],
+html.light .modal-overlay [style*="border: 1.5px solid #1e3a5f" i]{border-color:#E2E8F0!important;}
+html.light #main [style*="border-bottom:1px solid #1e3a5f" i],
+html.light .modal-overlay [style*="border-bottom:1px solid #1e3a5f" i],
+html.light #main [style*="border-bottom: 1px solid #1e3a5f" i],
+html.light .modal-overlay [style*="border-bottom: 1px solid #1e3a5f" i],
+html.light #main [style*="border-bottom:1px solid #1e293b" i],
+html.light .modal-overlay [style*="border-bottom:1px solid #1e293b" i],
+html.light #main [style*="border-bottom: 1px solid #1e293b" i],
+html.light .modal-overlay [style*="border-bottom: 1px solid #1e293b" i],
+html.light #main [style*="border-bottom:1px solid #1a2740" i],
+html.light .modal-overlay [style*="border-bottom:1px solid #1a2740" i],
+html.light #main [style*="border-bottom: 1px solid #1a2740" i],
+html.light .modal-overlay [style*="border-bottom: 1px solid #1a2740" i]{border-bottom-color:#E2E8F0!important;}
+
+/* stiluri modificate din JS (browserul le rescrie ca rgb) */
+html.light #main [style*="background: rgb(13, 27, 46)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(30, 41, 59)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(17, 29, 53)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(15, 41, 66)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(17, 24, 39)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(15, 23, 42)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(9, 15, 28)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(26, 39, 64)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(30, 58, 95)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light #main [style*="background: rgb(51, 65, 85)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(13, 27, 46)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(30, 41, 59)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(17, 29, 53)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(15, 41, 66)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(17, 24, 39)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(15, 23, 42)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(9, 15, 28)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(26, 39, 64)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(30, 58, 95)"]:not([style*="color: rgb(255, 255, 255)"]),
+html.light .modal-overlay [style*="background: rgb(51, 65, 85)"]:not([style*="color: rgb(255, 255, 255)"]){background:#F1F5F9!important;}
+html.light #main [style*="color: rgb(241, 245, 249)"],
+html.light #main [style*="color: rgb(226, 232, 240)"],
+html.light #main [style*="color: rgb(203, 213, 225)"],
+html.light .modal-overlay [style*="color: rgb(241, 245, 249)"],
+html.light .modal-overlay [style*="color: rgb(226, 232, 240)"],
+html.light .modal-overlay [style*="color: rgb(203, 213, 225)"]{color:#0F172A!important;}
+html.light #main [style*="color: rgb(148, 163, 184)"],
+html.light .modal-overlay [style*="color: rgb(148, 163, 184)"]{color:#475569!important;}
+html.light #main [style*="border: 1px solid rgb(30, 58, 95)"],
+html.light #main [style*="border: 1px solid rgb(51, 65, 85)"],
+html.light #main [style*="border: 1px solid rgb(30, 41, 59)"],
+html.light #main [style*="border: 1px solid rgb(26, 39, 64)"],
+html.light .modal-overlay [style*="border: 1px solid rgb(30, 58, 95)"],
+html.light .modal-overlay [style*="border: 1px solid rgb(51, 65, 85)"],
+html.light .modal-overlay [style*="border: 1px solid rgb(30, 41, 59)"],
+html.light .modal-overlay [style*="border: 1px solid rgb(26, 39, 64)"]{border-color:#E2E8F0!important;}
+/* Ecranul „Azi” (macheta aprobată 04.12.2026) */
+.today-hero{background:#0F172A;color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px;}
+.today-hi{font-size:22px;font-weight:700;line-height:1.2;}
+.today-date{font-size:13.5px;color:#94A3B8;margin-top:2px;}
+.today-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.today-lbl{font-size:13px;font-weight:600;color:#64748B;}
+.today-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.today-big b{font-size:36px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.today-big span{font-size:14px;color:#64748B;}
+.checkin-btn{min-height:88px;border-radius:10px;font-size:22px;font-weight:700;}
+.checkin-in{background:#F59E0B;color:#0F172A;}
+.checkin-out{background:#0F172A;color:#fff;}
+html:not(.light) .checkin-out{background:#1E3A5F;}
+.checkin-done{background:#E2E8F0;color:#475569;}
+html:not(.light) .checkin-done{background:#1e293b;color:#94a3b8;}
+.checkin-pending{background:#B45309;color:#fff;}
+.today-details{margin-top:12px;}
+.today-details summary{font-size:12.5px;color:#64748B;cursor:pointer;padding:6px 0;}
+.week-bars{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;align-items:end;height:96px;}
+.week-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;}
+.week-bar i{display:block;width:100%;border-radius:4px;background:#CBD5E1;}
+.week-bar.cur i{background:#F59E0B;}
+.week-bar small{font-size:11px;color:#64748B;font-variant-numeric:tabular-nums;}
+.week-bar span{font-size:11.5px;font-weight:600;color:#64748B;}
+.week-bar.cur span{color:inherit;}
+.leave-mini{display:flex;align-items:center;gap:12px;}
+.leave-mini .ic{width:40px;height:40px;border-radius:8px;background:#FEF3C7;color:#B45309;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+#btnTheme{min-width:34px;}
+html.light #topBar .btn-ghost{background:transparent;color:#CBD5E1;border-color:#334155;}
 [style*="cursor:pointer"], [style*="cursor: pointer"] { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:rgba(0,0,0,0.06); }
 </style>
 </head>
@@ -175,6 +446,7 @@ a:hover{color:#fbbf24;}
     <div style="display:flex;align-items:center;gap:10px;">
       <div id="userAvatar" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0;"></div>
       <span id="userName" style="font-size:12px;font-weight:600;color:#94a3b8;white-space:nowrap;"></span>
+      <button class="btn btn-ghost btn-sm" id="btnTheme" title="Schimbă tema (luminoasă / întunecată)" aria-label="Schimbă tema" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path></svg></button>
       <button class="btn btn-ghost btn-sm" id="btnLogout">Ieși</button>
     </div>
   </div>
@@ -396,10 +668,16 @@ a:hover{color:#fbbf24;}
         <div class="section-title">Pe ce lucrare ești azi?</div>
         <div id="jobChips" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
       </div>
+      <div class="today-hero">
+        <div class="today-hi" id="todayHello">Bună</div>
+        <div class="today-date" id="todayDateLabel">—</div>
+      </div>
       <div class="card">
-        <div class="section-title" id="todayDateLabel">—</div>
+        <div class="today-top"><span class="today-lbl">Pontajul de azi</span><span id="todayChip" class="badge badge-gray" style="font-size:12px;padding:3px 9px;">Nepontat</span></div>
+        <div class="today-big"><b id="todayBig">—</b><span id="todayBigSub">apasă când începi lucrul</span></div>
         <button class="checkin-btn checkin-in" id="btnCheckAction">Se încarcă...</button>
-        <div id="gpsStatus" style="font-size:11px;color:#475569;margin-top:10px;text-align:center;"></div>
+        <div id="gpsStatus" style="font-size:12px;color:#64748b;margin-top:10px;text-align:center;"></div>
+        <details class="today-details"><summary>Detalii intrare / ieșire</summary>
         <div class="status-row">
           <div class="status-item">
             <div class="status-label">Intrare</div>
@@ -416,10 +694,16 @@ a:hover{color:#fbbf24;}
             <div class="status-value" id="statHours">—</div>
           </div>
         </div>
+        </details>
       </div>
+      <div class="card" id="weekCard">
+        <div class="today-top"><span class="today-lbl">Săptămâna asta</span><b id="weekTotal" style="font-size:18px;font-variant-numeric:tabular-nums;">—</b></div>
+        <div class="week-bars" id="weekBars"></div>
+      </div>
+      <div class="card" id="todayLeaveCard" style="display:none;"></div>
       <div class="card">
-        <div class="section-title">Istoricul meu (ultimele 14 zile)</div>
-        <div style="overflow-x:auto"><table id="myHistoryTable"></table></div>
+        <details><summary class="section-title" style="cursor:pointer;margin:0;">Istoricul meu (ultimele 14 zile)</summary><div style="height:10px"></div>
+        <div style="overflow-x:auto"><table id="myHistoryTable"></table></div></details>
       </div>
     </div>
 
@@ -1121,11 +1405,11 @@ function renderToday(){
   gpsStatus.textContent='';
   if(!rec || !rec.checkIn){
     btn.className='checkin-btn checkin-in';
-    btn.textContent='● Intrare';
+    btn.textContent='Intrare';
     btn.onclick=()=>confirmCheck('in');
   } else if(!rec.checkOut){
     btn.className='checkin-btn checkin-out';
-    btn.textContent='■ Ieșire';
+    btn.textContent='Ieșire';
     btn.onclick=()=>confirmCheck('out');
   } else {
     btn.className='checkin-btn checkin-done';
@@ -1144,8 +1428,63 @@ function renderToday(){
   }
   document.getElementById('statHours').textContent=hours;
 
+  renderTodayHero(rec);
   renderMyHistory();
 }
+// 04.12.2026: ecranul „Azi” – salut, stare, ore în timp real, săptămâna curentă, concediul următor
+function _hm(t){ const [h,m]=String(t||'0:0').split(':').map(Number); return h*60+m; }
+function _fmtDur(mins){ mins=Math.max(0,Math.round(mins)); const h=Math.floor(mins/60), m=mins%60; return h?(h+' h'+(m?' '+m+' min':'')):(m+' min'); }
+function _fmtH(x){ return (Math.round(x*10)/10).toString().replace('.',','); }
+function renderTodayHero(rec){
+  try{
+    rec=rec||myTodayRecord();
+    const nm=(currentUser&&currentUser.name||'').trim();
+    document.getElementById('todayHello').textContent='Bună'+(nm?', '+nm.split(/\s+/)[0]:'');
+    const chip=document.getElementById('todayChip'), big=document.getElementById('todayBig'), sub=document.getElementById('todayBigSub');
+    const now=new Date(), nowM=now.getHours()*60+now.getMinutes();
+    if(rec&&rec.checkIn&&!rec.checkOut){
+      chip.className='badge badge-green'; chip.textContent='În lucru';
+      big.textContent=_fmtDur(nowM-_hm(rec.checkIn.time)); sub.textContent='de la '+rec.checkIn.time;
+    } else if(rec&&rec.checkIn&&rec.checkOut){
+      chip.className='badge badge-gray'; chip.textContent='Încheiat';
+      big.textContent=_fmtDur(_hm(rec.checkOut.time)-_hm(rec.checkIn.time)); sub.textContent=rec.checkIn.time+' – '+rec.checkOut.time;
+    } else {
+      chip.className='badge badge-gray'; chip.textContent='Nepontat';
+      big.textContent='—'; sub.textContent='apasă când începi lucrul';
+    }
+    chip.style.fontSize='12px'; chip.style.padding='3px 9px';
+    // săptămâna curentă (luni–vineri; sâmbăta/duminica doar dacă s-a lucrat)
+    const d0=new Date(now); d0.setHours(0,0,0,0); const dow=(d0.getDay()+6)%7; d0.setDate(d0.getDate()-dow);
+    const names=['Lu','Ma','Mi','Jo','Vi','Sâ','Du'], days=[]; let tot=0;
+    for(let i=0;i<7;i++){
+      const d=new Date(d0); d.setDate(d0.getDate()+i);
+      const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const r=Object.values(records).find(x=>x.userId===currentUser.id&&x.date===iso);
+      let h=0;
+      if(r&&r.checkIn){ const end=r.checkOut?_hm(r.checkOut.time):(iso===todayISO()?nowM:_hm(r.checkIn.time)); h=Math.max(0,(end-_hm(r.checkIn.time))/60); }
+      if(i<5||h>0) days.push({n:names[i],h,cur:iso===todayISO()});
+      tot+=h;
+    }
+    const wb=document.getElementById('weekBars'); wb.style.setProperty('--n',days.length);
+    wb.innerHTML=days.map(x=>'<div class="week-bar'+(x.cur?' cur':'')+'"><small>'+(x.h?_fmtH(x.h):'–')+'</small><i style="height:'+Math.max(4,Math.round(Math.min(x.h,10)/10*60))+'px"></i><span>'+x.n+'</span></div>').join('');
+    document.getElementById('weekTotal').textContent=_fmtH(tot)+' h';
+    // concediul următor (în așteptare sau aprobat)
+    const t=todayISO();
+    const lv=(leaveReqs||[]).filter(l=>l.userId===currentUser.id&&l.to>=t&&l.status!=='R').sort((a,b)=>a.from.localeCompare(b.from))[0];
+    const lc=document.getElementById('todayLeaveCard');
+    if(lv){
+      const st=lv.status==='A'?'<span class="badge badge-green" style="font-size:11.5px;padding:3px 8px;">Aprobat</span>':'<span class="badge badge-amber" style="font-size:11.5px;padding:3px 8px;">În așteptare</span>';
+      const n=countWorkingDays(lv.from,lv.to);
+      lc.innerHTML='<div class="leave-mini"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div><div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;">'+esc(LEAVE_LABELS[lv.type]||lv.type)+'</div><div style="font-size:12.5px;color:#64748b;">'+isoToDmy(lv.from)+' – '+isoToDmy(lv.to)+' · '+n+' zi'+(n===1?'':'le')+'</div></div>'+st+'</div>';
+      lc.style.display='';
+    } else lc.style.display='none';
+  }catch(e){ console.warn('renderTodayHero',e); }
+}
+setInterval(()=>{ try{ if(currentUser&&activeTab==='today'&&!_pendingCheckTimer) renderTodayHero(); }catch(e){} },30000);
+document.getElementById('btnTheme').addEventListener('click',()=>{
+  const light=document.documentElement.classList.toggle('light');
+  try{ localStorage.setItem('shc_pontaj_theme',light?'light':'dark'); }catch(e){}
+});
 let _pendingCheckTimer=null, _pendingCheckKind=null;
 function confirmCheck(kind){
   const btn=document.getElementById('btnCheckAction');
