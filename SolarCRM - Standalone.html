@@ -2580,13 +2580,29 @@ class Component extends DCLogic {
       const fu=new Date(); fu.setDate(fu.getDate()+(isNaN(days)?14:days));
       data.nextFollowUp=fu.toISOString().slice(0,10);
     }
+    let guardReason=null;
+    if(editingId){
+      const o=this.state.projects.find(p=>p.id===editingId);
+      if(o && hasContract(o)){
+        const nrC=contractNrOf(o);
+        if(data.status==='Anulat' && o.status!=='Anulat'){
+          const r=window.prompt('Lucrarea are contractul '+nrC+'.\nScrie motivul anulării (obligatoriu):','');
+          if(r===null || !r.trim()){ window.alert('Anularea nu s-a salvat: motivul este obligatoriu pentru o lucrare cu contract.'); return; }
+          guardReason=r.trim();
+        }
+        if(String(o.client||'').trim()!==String(data.client||'').trim()){
+          if(!window.confirm('Contractul '+nrC+' a fost emis pe „'+(o.client||'—')+'”.\n\nSchimbi clientul în „'+data.client+'”?')) return;
+        }
+      }
+    }
     this.setState(s=>{
       let projects, affectedId;
       if(editingId){
         const old=s.projects.find(p=>p.id===editingId)||{};
         const changed=[]; const LABELS={status:'Status',client:'Client',responsabil:'Responsabil',value:'Valoare',date_executie:'Data exec.',address:'Adresă',equipment:'Echipamente'};
-        Object.keys(LABELS).forEach(k=>{ if(String(old[k]||'')!==String(data[k]||''))changed.push(LABELS[k]); });
-        const entry=this.buildAuditEntry('edit',changed.length?'Modificat: '+changed.join(', '):'Date editate');
+        const SHOW_VALS={status:1,client:1,value:1,responsabil:1};
+        Object.keys(LABELS).forEach(k=>{ if(String(old[k]||'')!==String(data[k]||'')) changed.push(SHOW_VALS[k]?(LABELS[k]+': '+(old[k]||'—')+' → '+(data[k]||'—')):LABELS[k]); });
+        const entry=this.buildAuditEntry(old.status!==data.status?'status_change':'edit',changed.length?'Modificat: '+changed.join(', '):'Date editate',guardReason);
         projects=s.projects.map(p=>p.id===editingId?{...p,...data,auditLog:[...(p.auditLog||[]),entry]}:p);
         affectedId=editingId;
       } else {
@@ -2604,6 +2620,11 @@ class Component extends DCLogic {
   openStatusModal(projectId,newStatus){ this.setState({statusModal:{show:true,projectId,newStatus,reason:''}}); }
   confirmStatusChange(){
     const {statusModal}=this.state; const {projectId,newStatus,reason}=statusModal;
+    const cur=this.state.projects.find(p=>p.id===projectId);
+    if(newStatus==='Anulat' && cur && cur.status!=='Anulat' && hasContract(cur)){
+      if(!String(reason||'').trim()){ window.alert('Lucrarea are contract generat ('+contractNrOf(cur)+'). Scrie motivul anulării.'); return; }
+      if(!window.confirm('Lucrarea '+(cur.clientCode||'')+' are contractul '+contractNrOf(cur)+'.\n\nSigur o treci pe ANULAT?')) return;
+    }
     let oldStatus='?', proj=null;
     this.setState(s=>{
       const old=s.projects.find(p=>p.id===projectId);
@@ -2833,6 +2854,7 @@ class Component extends DCLogic {
   generateContractForSelected(){
     const {selectedId,projects}=this.state;
     const p=projects.find(pr=>pr.id===selectedId); if(!p)return;
+    if(p.status==='Anulat'){ window.alert('Lucrarea '+(p.clientCode||'')+' este ANULATĂ.\n\nSchimbă întâi statusul (de ex. „Contract”) și verifică numele clientului, apoi generează contractul.'); return; }
     const w=window.open('about:blank','_blank');
     if(!w){window.alert('Permiteți ferestrele pop-up în browser pentru a genera contractul.');return;}
     try{ w.document.write('<p style="font-family:sans-serif;padding:24px;color:#475569">Se pregătește contractul…</p>'); }catch(e){}
@@ -2843,7 +2865,7 @@ class Component extends DCLogic {
       const html=buildContractHTML({...p2,entityType:p2.entityType||'pf'},this.state.companyInfo);
       try{ w.document.open(); w.document.write(html); w.document.close(); }catch(e){}
       setTimeout(()=>{try{w.print();}catch(e){}},600);
-      const entry=this.buildAuditEntry('contract','Contract generat (Nr. '+contractNrOf(p2)+')');
+      const entry=this.buildAuditEntry('contract','Contract generat (Nr. '+contractNrOf(p2)+') · Beneficiar: '+(p2.client||'—')+' · Valoare: '+(p2.value?Number(p2.value).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei':'—'));
       this.setState(s=>{const projects2=s.projects.map(pr=>pr.id===selectedId?{...pr,...(nrNou?{contractNr:nrNou}:{}),auditLog:[...(pr.auditLog||[]),entry]}:pr);this.persist(selectedId,projects2);return {projects:projects2};});
     };
     if(!needNr){ finish(null); return; }
