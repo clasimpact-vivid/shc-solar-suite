@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pontaj — SHC Solar Suite</title>
-<script>try{ if(localStorage.getItem('shc_pontaj_theme')!=='dark') document.documentElement.classList.add('light'); }catch(e){ document.documentElement.classList.add('light'); }</script>
+<script src="./shc-theme.js?v=1" data-native="dark" data-mode="class"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -373,8 +373,8 @@ html:not(.light) .checkin-done{background:#1e293b;color:#94a3b8;}
 .week-bar.cur span{color:inherit;}
 .leave-mini{display:flex;align-items:center;gap:12px;}
 .leave-mini .ic{width:40px;height:40px;border-radius:8px;background:#FEF3C7;color:#B45309;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-#btnTheme{min-width:34px;}
 html.light #topBar .btn-ghost{background:transparent;color:#CBD5E1;border-color:#334155;}
+#topBar .shc-theme-btn{color:#CBD5E1;border-color:#334155;width:32px;height:30px;}
 [style*="cursor:pointer"], [style*="cursor: pointer"] { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:rgba(0,0,0,0.06); }
 </style>
 </head>
@@ -446,7 +446,7 @@ html.light #topBar .btn-ghost{background:transparent;color:#CBD5E1;border-color:
     <div style="display:flex;align-items:center;gap:10px;">
       <div id="userAvatar" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0;"></div>
       <span id="userName" style="font-size:12px;font-weight:600;color:#94a3b8;white-space:nowrap;"></span>
-      <button class="btn btn-ghost btn-sm" id="btnTheme" title="Schimbă tema (luminoasă / întunecată)" aria-label="Schimbă tema" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path></svg></button>
+      <span id="shcThemeSlot" style="display:inline-flex;"></span>
       <button class="btn btn-ghost btn-sm" id="btnLogout">Ieși</button>
     </div>
   </div>
@@ -1481,10 +1481,7 @@ function renderTodayHero(rec){
   }catch(e){ console.warn('renderTodayHero',e); }
 }
 setInterval(()=>{ try{ if(currentUser&&activeTab==='today'&&!_pendingCheckTimer) renderTodayHero(); }catch(e){} },30000);
-document.getElementById('btnTheme').addEventListener('click',()=>{
-  const light=document.documentElement.classList.toggle('light');
-  try{ localStorage.setItem('shc_pontaj_theme',light?'light':'dark'); }catch(e){}
-});
+
 let _pendingCheckTimer=null, _pendingCheckKind=null;
 function confirmCheck(kind){
   const btn=document.getElementById('btnCheckAction');
