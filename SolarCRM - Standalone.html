@@ -286,7 +286,7 @@ try {
       <span class="crm-new-icon" style="display:none;">+</span>
     </button>
     <!-- Admin panel button (visible only for Admin) -->
-    <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ canManageUsers }}" hint-placeholder-val="{{ false }}">
       <button onClick="{{ openUserMgmt }}" style="display:flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid #fecaca;background:#fff5f5;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:#dc2626;white-space:nowrap;" style-hover="background:#fee2e2;">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
         <span class="crm-btn-label">Utilizatori</span>
@@ -1880,6 +1880,8 @@ const APP_ROLE_TEMPLATES = {
   inginer:{appCrm:true,appCalculator:true,appPlanificare:true,appVizita:true,appPontaj:true},
   managerproiecte:{appCrm:true,appCalculator:true,appPlanificare:true,appVizita:true,appPontaj:true},
 };
+// 04.12.2026: Chirila și Nicoraș sunt recunoscuți și după nume, nu doar după id (conturi recreate au alt id)
+function isOwnerUser(u){ if(!u) return false; if(u.id==='u_chirila'||u.id==='u_nicoras') return true; const n=String(u.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); return (n.includes('chirila')&&n.includes('alexandru'))||(n.includes('nicoras')&&n.includes('ionut')); }
 const EMPTY_UM_FORM = {name:'',email:'',role:'Tehnician',firma:'shc',pontajApprover:false,password:'',password2:'',oldPw:'',pin:'',isSuperAdmin:false,segPV:true,segInverter:true,segBaterie:true,segBESS:false,notifSolarCRM:true,notifPlanificare:false,notifVizita:false,notifPontaj:false,roleTemplate:'birou',appCrm:true,appCalculator:true,appPlanificare:true,appVizita:true,appPontaj:true};
 function genUniquePin5(existingUsers){ let p; const used=new Set((existingUsers||[]).map(u=>u.pin).filter(Boolean)); do{ p=String(Math.floor(1000+Math.random()*9000)); }while(used.has(p)); return p; }
 
@@ -3024,7 +3026,7 @@ class Component extends DCLogic {
 
   umDeleteUser(userId){
     const cu=this.state.currentUser;
-    if(!(cu&&(cu.id==='u_chirila'||cu.id==='u_nicoras'))){ window.alert('Doar Alexandru Chirila și Ionuț Nicoraș pot șterge utilizatori.'); return; }
+    if(!(cu&&(isOwnerUser(cu)||cu.isAdmin))){ window.alert('Doar Alexandru Chirila și Ionuț Nicoraș pot șterge utilizatori.'); return; }
     if(!window.confirm('Ștergi acest utilizator definitiv?'))return;
     const newUsers=this.state.users.filter(u=>u.id!==userId);
     this.setState({users:newUsers});
@@ -3059,7 +3061,7 @@ class Component extends DCLogic {
     const filtered=this.getFiltered();
     const selected=selectedId!=null?projects.find(p=>p.id===selectedId):null;
     const isAdmin=!!(currentUser&&(currentUser.isAdmin||currentUser.role==='Admin'||currentUser.role==='Administrator'));
-    const isFullAccess=!!(currentUser&&(currentUser.id==='u_chirila'||currentUser.id==='u_nicoras'||isAdmin));
+    const isFullAccess=!!(currentUser&&(isOwnerUser(currentUser)||isAdmin));
     const responsabilOptions=Array.from(new Set([form.responsabil,...users.map(u=>u.name),'Alexandru Chirila','Ionuț Nicoraș'].filter(Boolean)));
 
     // Follow-up restante
@@ -3258,6 +3260,7 @@ class Component extends DCLogic {
       exportExcel:()=>this.exportExcel(),
       openAdd:()=>{ const iso=new Date().toISOString().slice(0,10); const respName=currentUser?currentUser.name:''; this.setState({showModal:true,editingId:null,form:{...EMPTY_FORM,date_start:iso,date_start_dmy:isoToDmy(iso),responsabil:respName}}); },
       isAdmin,
+      canManageUsers:isFullAccess,
       hasFollowUps,followUpMsg,openFollowUpFilter:()=>this.setState({view:'table',followUpFilterOn:true,filterType:'all',filterStatus:'all'}),
       openUserMgmt:()=>this.openUserMgmt(),
       userColor,userInitials:initials(userName),userName,
