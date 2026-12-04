@@ -271,8 +271,12 @@ try {
     <div style="flex:1;"></div>
     <div class="crm-search-wrap" style="position:relative;width:260px;">
       <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
-      <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Caută client, adresă..." style="padding:7px 12px 7px 30px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;width:100%;min-width:180px;outline:none;color:#0f172a;background:#f8fafc;">
+      <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="{{ searchPlaceholder }}" style="padding:7px 12px 7px 30px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;width:100%;min-width:180px;outline:none;color:#0f172a;background:#f8fafc;">
     </div>
+    <button onClick="{{ toggleContracts }}" aria-pressed="{{ contractsOnly }}" title="Arată doar lucrările cu contract generat; caută după numărul contractului" style="display:flex;align-items:center;gap:5px;padding:7px 13px;border:1px solid {{ contractsBtnBorder }};background:{{ contractsBtnBg }};border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:{{ contractsBtnColor }};white-space:nowrap;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg>
+      Contracte
+    </button>
     <button class="crm-topbar-hide" onClick="{{ exportExcel }}" style="display:flex;align-items:center;gap:5px;padding:7px 13px;border:1px solid #e2e8f0;background:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:#374151;white-space:nowrap;" style-hover="background:#f8fafc;">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
       Excel
@@ -348,7 +352,7 @@ try {
           <sc-for list="{{ filtered }}" as="p" hint-placeholder-count="8">
             <div onClick="{{ p.onClick }}" style="min-width:1072px;display:grid;grid-template-columns:38px 92px 150px 86px 132px 150px 108px 88px 84px 90px 96px;padding:11px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;gap:10px;align-items:center;background:{{ p.rowBg }};" style-hover="background:#eff6ff;">
               <div style="font-size:12px;color:#cbd5e1;font-weight:700;text-align:center;">{{ p.rowNum }}</div>
-              <div style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;letter-spacing:.3px;">{{ p.clientCode }}</div>
+              <div style="min-width:0;"><div style="font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;letter-spacing:.3px;">{{ p.clientCode }}</div><div style="font-size:10px;font-weight:600;color:#0369a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.contractLabel }}</div></div>
               <div style="font-size:13px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.client }}</div>
               <div><span style="background:{{ p.typeBg }};color:{{ p.typeColor }};font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap;">{{ p.typeLabel }}</span></div>
               <div><span style="background:{{ p.statusBg }};color:{{ p.statusColor }};font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;">{{ p.status }}</span></div>
@@ -847,6 +851,11 @@ try {
             <input type="checkbox" checked="{{ form.typeBESS }}" onChange="{{ onFormTypeBESS }}" style="display:none;">
             <div style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none;"></div>
             <span style="font-size:13px;font-weight:600;color:{{ form.typeBESSColor }};">BESS</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid {{ form.typeIluminatBorder }};border-radius:8px;cursor:pointer;background:{{ form.typeIluminatBg }};">
+            <input type="checkbox" checked="{{ form.typeIluminat }}" onChange="{{ onFormTypeIluminat }}" style="display:none;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#0ea5e9;flex:none;"></div>
+            <span style="font-size:13px;font-weight:600;color:{{ form.typeIluminatColor }};">Iluminat public</span>
           </label>
         </div>
       </div>
@@ -1864,14 +1873,14 @@ const LOGO_B64 = '/9j/4AAQSkZJRgABAQAASABIAAD/4QCMRXhpZgAATU0AKgAAAAgABQESAAMAAA
 const SAMPLE_DATA = [];
 
 // ─── COLORS ──────────────────────────────────────────────────────────────────
-const TYPE_COLORS = {PV:{bg:'#fef3c7',color:'#92400e',bar:'#f59e0b'},Inverter:{bg:'#dbeafe',color:'#1e40af',bar:'#3b82f6'},Baterie:{bg:'#ede9fe',color:'#5b21b6',bar:'#8b5cf6'},BESS:{bg:'#dcfce7',color:'#14532d',bar:'#22c55e'}};
+const TYPE_COLORS = {PV:{bg:'#fef3c7',color:'#92400e',bar:'#f59e0b'},Inverter:{bg:'#dbeafe',color:'#1e40af',bar:'#3b82f6'},Baterie:{bg:'#ede9fe',color:'#5b21b6',bar:'#8b5cf6'},BESS:{bg:'#dcfce7',color:'#14532d',bar:'#22c55e'},Iluminat:{bg:'#e0f2fe',color:'#075985',bar:'#0ea5e9'}};
 const STATUS_COLORS = {Lead:{statusBg:'#f1f5f9',statusColor:'#475569',bar:'#94a3b8'},Ofertă:{statusBg:'#fef3c7',statusColor:'#92400e',bar:'#f59e0b'},Contract:{statusBg:'#dbeafe',statusColor:'#1e40af',bar:'#3b82f6'},Programat:{statusBg:'#ede9fe',statusColor:'#5b21b6',bar:'#8b5cf6'},'În execuție':{statusBg:'#cffafe',statusColor:'#0e7490',bar:'#06b6d4'},Finalizat:{statusBg:'#dcfce7',statusColor:'#15803d',bar:'#22c55e'},Service:{statusBg:'#ffedd5',statusColor:'#c2410c',bar:'#f97316'},Anulat:{statusBg:'#fee2e2',statusColor:'#b91c1c',bar:'#ef4444'}};
 const STATUS_NEXT = {Lead:['Ofertă','Anulat'],Ofertă:['Contract','Anulat'],Contract:['Programat','Anulat'],Programat:['În execuție','Anulat'],'În execuție':['Finalizat','Anulat'],Finalizat:['Service'],Service:['Finalizat','Anulat'],Anulat:['Lead']};
 const STATUSES_LIST = ['Lead','Ofertă','Contract','Programat','În execuție','Finalizat','Service','Anulat'];
 const USER_COLORS = ['#2563eb','#16a34a','#7c3aed','#d97706','#0e7490','#9333ea','#c2410c','#0f766e','#b45309','#be185d'];
-const NAV_TYPES = [{key:'all',label:'Toate lucrările',dot:'#94a3b8'},{key:'PV',label:'PV (Fotovoltaic)',dot:'#f59e0b'},{key:'Inverter',label:'Inverter',dot:'#3b82f6'},{key:'Baterie',label:'Baterie',dot:'#8b5cf6'},{key:'BESS',label:'BESS',dot:'#22c55e'}];
+const NAV_TYPES = [{key:'all',label:'Toate lucrările',dot:'#94a3b8'},{key:'PV',label:'PV (Fotovoltaic)',dot:'#f59e0b'},{key:'Inverter',label:'Inverter',dot:'#3b82f6'},{key:'Baterie',label:'Baterie',dot:'#8b5cf6'},{key:'BESS',label:'BESS',dot:'#22c55e'},{key:'Iluminat',label:'Iluminat public',dot:'#0ea5e9'}];
 const EMPTY_FORM_DMY_FIELDS = {date_start_dmy:'',date_executie_dmy:'',date_end_dmy:''};
-const EMPTY_FORM = {typePV:true,typeInverter:false,typeBaterie:false,typeBESS:false,status:'Lead',client:'',phonePrefix:'+40',phoneNum:'',email:'',address:'',value:'',responsabil:'',date_start:'',date_executie:'',date_end:'',date_start_dmy:'',date_executie_dmy:'',date_end_dmy:'',equipment:'',kwp:'',panels:'',mounting:'acoperiș',prosumator:false,notes:'',bessKwh:'',capexBESS:'',capexSTS:'',followUpDays:'14',durataZile:'30',numInvertoare:'1',numBaterii:'1',contractNrManual:'',transa1Paid:false,transa2Paid:false,addressStreet:'',addressCity:'',addressJud:'',addressCountry:'România',entityCui:'',entityRegCom:'',entityBank:'',entityIban:'',entityRepLegal:'',entityRepFunctie:'',panelEntries:[{brand:'',delivery:'',deliveryDmy:''}],inverterEntries:[{brand:'',delivery:'',deliveryDmy:''}],bessEntries:[{brand:'',delivery:'',deliveryDmy:''}]};
+const EMPTY_FORM = {typePV:true,typeInverter:false,typeBaterie:false,typeBESS:false,typeIluminat:false,status:'Lead',client:'',phonePrefix:'+40',phoneNum:'',email:'',address:'',value:'',responsabil:'',date_start:'',date_executie:'',date_end:'',date_start_dmy:'',date_executie_dmy:'',date_end_dmy:'',equipment:'',kwp:'',panels:'',mounting:'acoperiș',prosumator:false,notes:'',bessKwh:'',capexBESS:'',capexSTS:'',followUpDays:'14',durataZile:'30',numInvertoare:'1',numBaterii:'1',contractNrManual:'',transa1Paid:false,transa2Paid:false,addressStreet:'',addressCity:'',addressJud:'',addressCountry:'România',entityCui:'',entityRegCom:'',entityBank:'',entityIban:'',entityRepLegal:'',entityRepFunctie:'',panelEntries:[{brand:'',delivery:'',deliveryDmy:''}],inverterEntries:[{brand:'',delivery:'',deliveryDmy:''}],bessEntries:[{brand:'',delivery:'',deliveryDmy:''}]};
 const APP_ROLE_TEMPLATES = {
   montator:{appCrm:false,appCalculator:false,appPlanificare:false,appVizita:false,appPontaj:true},
   sefechipa:{appCrm:false,appCalculator:false,appPlanificare:true,appVizita:true,appPontaj:true},
@@ -1884,6 +1893,12 @@ const APP_ROLE_TEMPLATES = {
 // 04.12.2026: Chirila și Nicoraș sunt recunoscuți și după nume, nu doar după id (conturi recreate au alt id)
 // 04.12.2026: sume cu zecimale – acceptă 12345,67 / 12.345,67 / 12345.67; rotunjește la 2 zecimale, nu la leu
 function parseRoNum(v){ if(typeof v==='number') return isFinite(v)?Math.round(v*100)/100:null; let t=String(v==null?'':v).replace(/\s/g,'').replace(/[^0-9,.-]/g,''); if(!t) return null; if(t.indexOf(',')>=0){ t=t.replace(/\./g,'').replace(',','.'); } else if((t.match(/\./g)||[]).length>1 || /^-?\d{1,3}\.\d{3}$/.test(t)){ t=t.replace(/\./g,''); } const n=parseFloat(t); return isFinite(n)?Math.round(n*100)/100:null; }
+// 04.12.2026: numerotarea contractelor. Din 01/01/2027: SHC-<TIP>-0001/<AN>, contor separat pe fiecare tip și an
+// (PV, INV, BESS, ILU), alocat o singură dată la prima generare și păstrat pe lucrare (p.contractNr).
+function contractCodeOf(p){ const t=(p&&p.types)||[]; return t.includes('Iluminat')?'ILU':t.includes('BESS')?'BESS':t.includes('Inverter')?'INV':t.includes('PV')?'PV':'BESS'; }
+function contractNrOf(p){ if(p.contractNrManual) return p.contractNrManual; if(p.contractNr) return p.contractNr; return 'SHC-'+contractCodeOf(p)+'-'+String(p.id).padStart(4,'0'); }
+const CONTRACT_NEW_NUMBERING_YEAR=2027;
+function hasContract(p){ return !!(p&&(p.contractNr||p.contractNrManual||(p.auditLog||[]).some(a=>a&&a.action==='contract'))); }
 function isOwnerUser(u){ if(!u) return false; if(u.id==='u_chirila'||u.id==='u_nicoras') return true; const n=String(u.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); return (n.includes('chirila')&&n.includes('alexandru'))||(n.includes('nicoras')&&n.includes('ionut')); }
 const EMPTY_UM_FORM = {name:'',email:'',role:'Tehnician',firma:'shc',pontajApprover:false,password:'',password2:'',oldPw:'',pin:'',isSuperAdmin:false,segPV:true,segInverter:true,segBaterie:true,segBESS:false,notifSolarCRM:true,notifPlanificare:false,notifVizita:false,notifPontaj:false,roleTemplate:'birou',appCrm:true,appCalculator:true,appPlanificare:true,appVizita:true,appPontaj:true};
 function genUniquePin5(existingUsers){ let p; const used=new Set((existingUsers||[]).map(u=>u.pin).filter(Boolean)); do{ p=String(Math.floor(1000+Math.random()*9000)); }while(used.has(p)); return p; }
@@ -1919,8 +1934,8 @@ function migrate(p){
 }
 
 function buildContractHTML(p, company) {
-  const contractTypeCode = (p.types||[]).includes('BESS')?'BESS':((p.types||[]).includes('Inverter')?'INV':((p.types||[]).includes('PV')?'PV':'BESS'));
-  const nr = p.contractNrManual ? p.contractNrManual : ('SHC-'+contractTypeCode+'-'+String(p.id).padStart(4,'0'));
+  const contractTypeCode = contractCodeOf(p);
+  const nr = contractNrOf(p);
   const today = new Date();
   const todayFmt = fmtDate(today.toISOString().slice(0,10));
   const dd=String(today.getDate()).padStart(2,'0'), mm=String(today.getMonth()+1).padStart(2,'0'), yyyy=today.getFullYear();
@@ -2218,7 +2233,7 @@ table.spec .lbl{font-family:Georgia,sans-serif;font-size:8pt;letter-spacing:.6px
 class Component extends DCLogic {
   state = {
     mobileSidebarOpen: false,
-    view:'table', filterType:'all', filterStatus:'all', search:'',
+    view:'table', filterType:'all', filterStatus:'all', search:'', contractsOnly:false,
     sortBy:null, sortDir:'asc',
     selectedId:null, detailTab:'info',
     showModal:false, editingId:null, form:{...EMPTY_FORM},
@@ -2457,7 +2472,7 @@ class Component extends DCLogic {
   }
 
   getPreFiltered(){
-    const {projects,filterType,search,currentUser}=this.state;
+    const {projects,filterType,search,currentUser,contractsOnly}=this.state;
     const q=search.trim().toLowerCase();
     const isSuper = !currentUser || currentUser.isAdmin || currentUser.isSuperAdmin;
     const allowedSeg = currentUser&&currentUser.segmente ? currentUser.segmente : null;
@@ -2468,7 +2483,8 @@ class Component extends DCLogic {
         if(!visible) return false;
       }
       if(filterType!=='all'){ const types=p.types||[p.type||'']; if(!types.includes(filterType))return false; }
-      if(q){ const hay=[p.client,p.clientCode,p.address,p.equipment,p.responsabil,p.notes].filter(Boolean).join(' ').toLowerCase(); if(!hay.includes(q))return false; }
+      if(contractsOnly && !hasContract(p)) return false;
+      if(q){ const hay=[p.client,p.clientCode,p.address,p.equipment,p.responsabil,p.notes,hasContract(p)?contractNrOf(p):''].filter(Boolean).join(' ').toLowerCase(); if(!hay.includes(q))return false; }
       return true;
     });
   }
@@ -2553,7 +2569,7 @@ class Component extends DCLogic {
   handleSave(){
     const {form,editingId}=this.state;
     if(!form.client.trim()){window.alert('Numele clientului este obligatoriu!');return;}
-    const types=[]; if(form.typePV)types.push('PV'); if(form.typeInverter)types.push('Inverter'); if(form.typeBaterie)types.push('Baterie'); if(form.typeBESS)types.push('BESS'); if(types.length===0)types.push('PV');
+    const types=[]; if(form.typePV)types.push('PV'); if(form.typeInverter)types.push('Inverter'); if(form.typeBaterie)types.push('Baterie'); if(form.typeBESS)types.push('BESS'); if(form.typeIluminat)types.push('Iluminat'); if(types.length===0)types.push('PV');
     const hasPV=types.includes('PV');
     const cuiFinal=(form.cuiPrefix||'')+(form.cuiNum||'');
     const phoneFinal=(form.phonePrefix||'+40')+(form.phoneNum||'');
@@ -2817,14 +2833,30 @@ class Component extends DCLogic {
   generateContractForSelected(){
     const {selectedId,projects}=this.state;
     const p=projects.find(pr=>pr.id===selectedId); if(!p)return;
-    const html=buildContractHTML({...p,entityType:p.entityType||'pf'},this.state.companyInfo);
     const w=window.open('about:blank','_blank');
     if(!w){window.alert('Permiteți ferestrele pop-up în browser pentru a genera contractul.');return;}
-    w.document.write(html); w.document.close();
-    setTimeout(()=>{try{w.print();}catch(e){}},600);
-    const contractTypeCode2 = (p.types||[]).includes('BESS')?'BESS':((p.types||[]).includes('Inverter')?'INV':((p.types||[]).includes('PV')?'PV':'BESS'));
-    const entry=this.buildAuditEntry('contract','Contract generat (Nr. SHC-'+contractTypeCode2+'-'+String(p.id).padStart(4,'0')+')');
-    this.setState(s=>{const projects2=s.projects.map(pr=>pr.id===selectedId?{...pr,auditLog:[...(pr.auditLog||[]),entry]}:pr);this.persist(selectedId,projects2);return {projects:projects2};});
+    try{ w.document.write('<p style="font-family:sans-serif;padding:24px;color:#475569">Se pregătește contractul…</p>'); }catch(e){}
+    const year=new Date().getFullYear();
+    const needNr=!p.contractNrManual && !p.contractNr && year>=CONTRACT_NEW_NUMBERING_YEAR;
+    const finish=(nrNou)=>{
+      const p2=nrNou?{...p,contractNr:nrNou}:p;
+      const html=buildContractHTML({...p2,entityType:p2.entityType||'pf'},this.state.companyInfo);
+      try{ w.document.open(); w.document.write(html); w.document.close(); }catch(e){}
+      setTimeout(()=>{try{w.print();}catch(e){}},600);
+      const entry=this.buildAuditEntry('contract','Contract generat (Nr. '+contractNrOf(p2)+')');
+      this.setState(s=>{const projects2=s.projects.map(pr=>pr.id===selectedId?{...pr,...(nrNou?{contractNr:nrNou}:{}),auditLog:[...(pr.auditLog||[]),entry]}:pr);this.persist(selectedId,projects2);return {projects:projects2};});
+    };
+    if(!needNr){ finish(null); return; }
+    const code=contractCodeOf(p);
+    // cel mai mare număr deja folosit în CRM pentru acest tip și an (siguranță dacă serverul nu răspunde)
+    const re=new RegExp('^SHC-'+code+'-(\\d{4})/'+year+'$');
+    const maxLocal=projects.reduce((m,x)=>{ const k=re.exec(x.contractNr||''); return k?Math.max(m,+k[1]):m; },0);
+    const fmt=n=>'SHC-'+code+'-'+String(n).padStart(4,'0')+'/'+year;
+    const db=getDb();
+    if(!db){ finish(fmt(maxLocal+1)); return; }
+    db.ref('solarcrm_v2/contractCounters/'+year+'/'+code).transaction(cur=>Math.max(cur||0,maxLocal)+1)
+      .then(res=>{ if(res&&res.committed) finish(fmt(res.snapshot.val())); else finish(fmt(maxLocal+1)); })
+      .catch(()=>finish(fmt(maxLocal+1)));
   }
 
   loadProjectOffers(clientName){
@@ -3092,7 +3124,7 @@ class Component extends DCLogic {
     });
 
     const today0f=new Date(); today0f.setHours(0,0,0,0);
-    const filteredRows=filtered.map((p,i)=>({...p,...this.fmt(p),rowNum:i+1,dateInserted:fmtDate(p.date_inserted||p.date_start||''),rowBg:i%2===0?'#fff':'#f8fafc',
+    const filteredRows=filtered.map((p,i)=>({...p,...this.fmt(p),contractLabel:hasContract(p)?('Contract '+contractNrOf(p)):'',rowNum:i+1,dateInserted:fmtDate(p.date_inserted||p.date_start||''),rowBg:i%2===0?'#fff':'#f8fafc',
       fuDisplay:p.nextFollowUp?(fmtDateShort(p.nextFollowUp)+(new Date(p.nextFollowUp+'T00:00:00')<today0f?' ⏰':'')):'—',
       fuColor:p.nextFollowUp&&new Date(p.nextFollowUp+'T00:00:00')<today0f?'#dc2626':'#64748b'
     }));
@@ -3225,8 +3257,8 @@ class Component extends DCLogic {
     const pinUserObj=pinStepUser?pwStepAll.find(u=>u.id===pinStepUser):null;
 
     // Form
-    const fPV=!!form.typePV,fInv=!!form.typeInverter,fBat=!!form.typeBaterie,fBESS=!!form.typeBESS;
-    const formExp={...form,typePV:fPV,typeInverter:fInv,typeBaterie:fBat,typeBESS:fBESS,isPV:fPV,isBESS:fBESS,prosumator:!!form.prosumator,typePVBorder:fPV?'#f59e0b':'#e2e8f0',typePVBg:fPV?'#fef9ee':'#fff',typePVColor:fPV?'#92400e':'#64748b',typeInverterBorder:fInv?'#3b82f6':'#e2e8f0',typeInverterBg:fInv?'#eff6ff':'#fff',typeInverterColor:fInv?'#1e40af':'#64748b',typeBaterieBorder:fBat?'#8b5cf6':'#e2e8f0',typeBaterieBg:fBat?'#f5f3ff':'#fff',typeBaterieColor:fBat?'#5b21b6':'#64748b',typeBESSBorder:fBESS?'#22c55e':'#e2e8f0',typeBESSBg:fBESS?'#f0fdf4':'#fff',typeBESSColor:fBESS?'#14532d':'#64748b'};
+    const fPV=!!form.typePV,fInv=!!form.typeInverter,fBat=!!form.typeBaterie,fBESS=!!form.typeBESS,fIlu=!!form.typeIluminat;
+    const formExp={...form,typePV:fPV,typeInverter:fInv,typeBaterie:fBat,typeBESS:fBESS,isPV:fPV,isBESS:fBESS,prosumator:!!form.prosumator,typePVBorder:fPV?'#f59e0b':'#e2e8f0',typePVBg:fPV?'#fef9ee':'#fff',typePVColor:fPV?'#92400e':'#64748b',typeInverterBorder:fInv?'#3b82f6':'#e2e8f0',typeInverterBg:fInv?'#eff6ff':'#fff',typeInverterColor:fInv?'#1e40af':'#64748b',typeBaterieBorder:fBat?'#8b5cf6':'#e2e8f0',typeBaterieBg:fBat?'#f5f3ff':'#fff',typeBaterieColor:fBat?'#5b21b6':'#64748b',typeBESSBorder:fBESS?'#22c55e':'#e2e8f0',typeBESSBg:fBESS?'#f0fdf4':'#fff',typeBESSColor:fBESS?'#14532d':'#64748b',typeIluminat:fIlu,typeIluminatBorder:fIlu?'#0ea5e9':'#e2e8f0',typeIluminatBg:fIlu?'#f0f9ff':'#fff',typeIluminatColor:fIlu?'#075985':'#64748b'};
 
     // User management
     const umIsList=userMgmtMode==='list',umIsAdd=userMgmtMode==='add',umIsEdit=userMgmtMode==='edit',umIsChangePw=userMgmtMode==='changepw',umIsCompany=userMgmtMode==='company',umIsBulk=userMgmtMode==='bulk';
@@ -3254,6 +3286,9 @@ class Component extends DCLogic {
       goReports:()=>this.setState({view:'reports',selectedId:null}),
       pageTitle:view==='reports'?'Rapoarte & Analize':filterType==='all'?'Toate lucrările':'Lucrări · '+filterType,
       search, onSearch:e=>this.setState({search:e.target.value}),
+      contractsOnly:!!this.state.contractsOnly, toggleContracts:()=>this.setState(s=>({contractsOnly:!s.contractsOnly})),
+      searchPlaceholder:this.state.contractsOnly?'Caută nr. contract (ex: SHC-INV-0001/2027)…':'Caută client, adresă, nr. contract…',
+      contractsBtnBorder:this.state.contractsOnly?'#0369a1':'#e2e8f0', contractsBtnBg:this.state.contractsOnly?'#e0f2fe':'#fff', contractsBtnColor:this.state.contractsOnly?'#075985':'#374151',
       showStatusTabs:view!=='reports',
       statusTabs,
       isTableView:tv,isKanbanView:kv,isReportsView:view==='reports',
@@ -3374,7 +3409,7 @@ class Component extends DCLogic {
           if(selected.entityCui.startsWith('RO')){ cuiPrefix='RO'; cuiNum=selected.entityCui.slice(2).replace(/\D/g,''); }
           else { cuiPrefix=''; cuiNum=selected.entityCui.replace(/\D/g,''); }
         }
-        const form={typePV:types.includes('PV'),typeInverter:types.includes('Inverter'),typeBaterie:types.includes('Baterie'),typeBESS:types.includes('BESS'),status:selected.status||'Lead',client:selected.client||'',phonePrefix,phoneNum,email:selected.email||'',address:selected.address||'',addressStreet:selected.addressStreet||(selected.address&&!selected.addressJud?selected.address:''),addressCity:selected.addressCity||'',addressJud:selected.addressJud||'',addressCountry:selected.addressCountry||'România',value:selected.value!=null?String(selected.value):'',responsabil:selected.responsabil||'',date_start:selected.date_start||'',date_executie:selected.date_executie||'',date_end:selected.date_end||'',date_start_dmy:isoToDmy(selected.date_start||''),date_executie_dmy:isoToDmy(selected.date_executie||''),date_end_dmy:isoToDmy(selected.date_end||''),equipment:selected.equipment||'',kwp:selected.kwp!=null?String(selected.kwp):'',panels:selected.panels!=null?String(selected.panels):'',mounting:selected.mounting||'acoperiș',prosumator:!!selected.prosumator,notes:selected.notes||'',bessKwh:selected.bessKwh!=null?String(selected.bessKwh):'',capexBESS:selected.capexBESS!=null?String(selected.capexBESS):'',capexSTS:selected.capexSTS!=null?String(selected.capexSTS):'',durataZile:selected.durataZile!=null?String(selected.durataZile):'30',numInvertoare:selected.numInvertoare!=null?String(selected.numInvertoare):'1',numBaterii:selected.numBaterii!=null?String(selected.numBaterii):'1',contractNrManual:selected.contractNrManual||'',transa1Paid:!!selected.transa1Paid,transa2Paid:!!selected.transa2Paid,cuiPrefix,cuiNum,entityRegCom:selected.entityRegCom||'',entityBank:selected.entityBank||'',entityIban:selected.entityIban||'',entityRepLegal:selected.entityRepLegal||'',entityRepFunctie:selected.entityRepFunctie||'',panelBrand:selected.panelBrand||'',inverterBrand:selected.inverterBrand||'',bessBrand:selected.bessBrand||'',deliveryPanouri:selected.deliveryPanouri||'',deliveryPanouriDmy:isoToDmy(selected.deliveryPanouri||''),deliveryInvertor:selected.deliveryInvertor||'',deliveryInvertorDmy:isoToDmy(selected.deliveryInvertor||''),deliveryBaterie:selected.deliveryBaterie||'',deliveryBaterieDmy:isoToDmy(selected.deliveryBaterie||''),deliveryATS:selected.deliveryATS||'',deliveryATSDmy:isoToDmy(selected.deliveryATS||''),atsCapex:selected.atsCapex!=null?String(selected.atsCapex):'',emsCapex:selected.emsCapex!=null?String(selected.emsCapex):'',stsTipBrand:selected.stsTipBrand||'',stsCapex:selected.stsCapex!=null?String(selected.stsCapex):'',backupCapex:selected.backupCapex!=null?String(selected.backupCapex):'',backupType:selected.backupType||'',panelEntries:(selected.panelEntries&&selected.panelEntries.length)?selected.panelEntries.map(function(r){return {brand:r.brand||'',delivery:r.delivery||'',deliveryDmy:isoToDmy(r.delivery||'')};}):[{brand:selected.panelBrand||'',delivery:selected.deliveryPanouri||'',deliveryDmy:isoToDmy(selected.deliveryPanouri||'')}],inverterEntries:(selected.inverterEntries&&selected.inverterEntries.length)?selected.inverterEntries.map(function(r){return {brand:r.brand||'',delivery:r.delivery||'',deliveryDmy:isoToDmy(r.delivery||'')};}):[{brand:selected.inverterBrand||'',delivery:selected.deliveryInvertor||'',deliveryDmy:isoToDmy(selected.deliveryInvertor||'')}],bessEntries:(selected.bessEntries&&selected.bessEntries.length)?selected.bessEntries.map(function(r){return {brand:r.brand||'',delivery:r.delivery||'',deliveryDmy:isoToDmy(r.delivery||'')};}):[{brand:selected.bessBrand||'',delivery:selected.deliveryBaterie||'',deliveryDmy:isoToDmy(selected.deliveryBaterie||'')}]};
+        const form={typePV:types.includes('PV'),typeInverter:types.includes('Inverter'),typeBaterie:types.includes('Baterie'),typeBESS:types.includes('BESS'),typeIluminat:types.includes('Iluminat'),status:selected.status||'Lead',client:selected.client||'',phonePrefix,phoneNum,email:selected.email||'',address:selected.address||'',addressStreet:selected.addressStreet||(selected.address&&!selected.addressJud?selected.address:''),addressCity:selected.addressCity||'',addressJud:selected.addressJud||'',addressCountry:selected.addressCountry||'România',value:selected.value!=null?String(selected.value):'',responsabil:selected.responsabil||'',date_start:selected.date_start||'',date_executie:selected.date_executie||'',date_end:selected.date_end||'',date_start_dmy:isoToDmy(selected.date_start||''),date_executie_dmy:isoToDmy(selected.date_executie||''),date_end_dmy:isoToDmy(selected.date_end||''),equipment:selected.equipment||'',kwp:selected.kwp!=null?String(selected.kwp):'',panels:selected.panels!=null?String(selected.panels):'',mounting:selected.mounting||'acoperiș',prosumator:!!selected.prosumator,notes:selected.notes||'',bessKwh:selected.bessKwh!=null?String(selected.bessKwh):'',capexBESS:selected.capexBESS!=null?String(selected.capexBESS):'',capexSTS:selected.capexSTS!=null?String(selected.capexSTS):'',durataZile:selected.durataZile!=null?String(selected.durataZile):'30',numInvertoare:selected.numInvertoare!=null?String(selected.numInvertoare):'1',numBaterii:selected.numBaterii!=null?String(selected.numBaterii):'1',contractNrManual:selected.contractNrManual||'',transa1Paid:!!selected.transa1Paid,transa2Paid:!!selected.transa2Paid,cuiPrefix,cuiNum,entityRegCom:selected.entityRegCom||'',entityBank:selected.entityBank||'',entityIban:selected.entityIban||'',entityRepLegal:selected.entityRepLegal||'',entityRepFunctie:selected.entityRepFunctie||'',panelBrand:selected.panelBrand||'',inverterBrand:selected.inverterBrand||'',bessBrand:selected.bessBrand||'',deliveryPanouri:selected.deliveryPanouri||'',deliveryPanouriDmy:isoToDmy(selected.deliveryPanouri||''),deliveryInvertor:selected.deliveryInvertor||'',deliveryInvertorDmy:isoToDmy(selected.deliveryInvertor||''),deliveryBaterie:selected.deliveryBaterie||'',deliveryBaterieDmy:isoToDmy(selected.deliveryBaterie||''),deliveryATS:selected.deliveryATS||'',deliveryATSDmy:isoToDmy(selected.deliveryATS||''),atsCapex:selected.atsCapex!=null?String(selected.atsCapex):'',emsCapex:selected.emsCapex!=null?String(selected.emsCapex):'',stsTipBrand:selected.stsTipBrand||'',stsCapex:selected.stsCapex!=null?String(selected.stsCapex):'',backupCapex:selected.backupCapex!=null?String(selected.backupCapex):'',backupType:selected.backupType||'',panelEntries:(selected.panelEntries&&selected.panelEntries.length)?selected.panelEntries.map(function(r){return {brand:r.brand||'',delivery:r.delivery||'',deliveryDmy:isoToDmy(r.delivery||'')};}):[{brand:selected.panelBrand||'',delivery:selected.deliveryPanouri||'',deliveryDmy:isoToDmy(selected.deliveryPanouri||'')}],inverterEntries:(selected.inverterEntries&&selected.inverterEntries.length)?selected.inverterEntries.map(function(r){return {brand:r.brand||'',delivery:r.delivery||'',deliveryDmy:isoToDmy(r.delivery||'')};}):[{brand:selected.inverterBrand||'',delivery:selected.deliveryInvertor||'',deliveryDmy:isoToDmy(selected.deliveryInvertor||'')}],bessEntries:(selected.bessEntries&&selected.bessEntries.length)?selected.bessEntries.map(function(r){return {brand:r.brand||'',delivery:r.delivery||'',deliveryDmy:isoToDmy(r.delivery||'')};}):[{brand:selected.bessBrand||'',delivery:selected.deliveryBaterie||'',deliveryDmy:isoToDmy(selected.deliveryBaterie||'')}]};
         this.setState({showModal:true,editingId:selected.id,form});
       },
       deleteSelected:()=>{
@@ -3389,7 +3424,7 @@ class Component extends DCLogic {
       closeModal:()=>this.setState({showModal:false,editingId:null}),saveProject:()=>this.handleSave(),
       form:formExp,
       onFormTypePV:e=>this.setForm('typePV',e.target.checked),onFormTypeInverter:e=>this.setForm('typeInverter',e.target.checked),
-      onFormTypeBaterie:e=>this.setForm('typeBaterie',e.target.checked),onFormTypeBESS:e=>this.setForm('typeBESS',e.target.checked),
+      onFormTypeBaterie:e=>this.setForm('typeBaterie',e.target.checked),onFormTypeBESS:e=>this.setForm('typeBESS',e.target.checked),onFormTypeIluminat:e=>this.setForm('typeIluminat',e.target.checked),
       onFormStatus:e=>this.setForm('status',e.target.value),onFormClient:e=>this.setForm('client',e.target.value),
       onFormPhonePrefix:e=>this.setForm('phonePrefix',e.target.value),
       onFormPhoneNum:e=>{const v=e.target.value.replace(/\D/g,''); if(v.length<=12) this.setForm('phoneNum',v);},
