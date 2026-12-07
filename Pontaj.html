@@ -2840,8 +2840,9 @@ function populateExportUsers(){
 function initExportForm(){
   const today=new Date();
   const first=new Date(today.getFullYear(),today.getMonth(),1);
-  document.getElementById('exportFrom').value=isoToDmy(first.toISOString().slice(0,10));
-  document.getElementById('exportTo').value=isoToDmy(today.toISOString().slice(0,10));
+  const _li=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  document.getElementById('exportFrom').value=isoToDmy(_li(first));
+  document.getElementById('exportTo').value=isoToDmy(_li(today));
   if(currentUser) document.getElementById('exportUser').value=currentUser.id;
 }
 document.getElementById('btnExportCsv').addEventListener('click',()=>{
@@ -2949,7 +2950,8 @@ function isRoHoliday(iso){
   const d=new Date(iso+'T00:00:00');
   const y=d.getFullYear();
   const mmdd=iso.slice(5);
-  const fixed=['01-01','01-02','01-24','05-01','06-01','08-15','11-30','12-01','12-25','12-26'];
+  // Codul muncii, art. 139 (inclusiv 6 și 7 ianuarie, sărbători legale din 2024)
+  const fixed=['01-01','01-02','01-06','01-07','01-24','05-01','06-01','08-15','11-30','12-01','12-25','12-26'];
   if(fixed.includes(mmdd)) return true;
   // Orthodox Easter (Meeus/Jones/Butcher algorithm, Julian->Gregorian)
   function orthodoxEaster(year){
@@ -2964,14 +2966,15 @@ function isRoHoliday(iso){
   const easterIso=d=>d.toISOString().slice(0,10);
   const easterFri=new Date(easter); easterFri.setUTCDate(easter.getUTCDate()-2);
   const easterMon=new Date(easter); easterMon.setUTCDate(easter.getUTCDate()+1);
+  const pentecost=new Date(easter); pentecost.setUTCDate(easter.getUTCDate()+49);
   const pentecostMon=new Date(easter); pentecostMon.setUTCDate(easter.getUTCDate()+50);
-  const movable=[easterIso(easterFri),easterIso(easter),easterIso(easterMon),easterIso(pentecostMon)];
+  const movable=[easterIso(easterFri),easterIso(easter),easterIso(easterMon),easterIso(pentecost),easterIso(pentecostMon)];
   return movable.includes(iso);
 }
 function countWorkingDays(fromIso,toIso){
   let n=0; const d=new Date(fromIso+'T00:00:00'); const end=new Date(toIso+'T00:00:00');
   while(d<=end){
-    const iso=d.toISOString().slice(0,10);
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); // data locală (toISOString muta ziua cu -1 în România)
     const dow=d.getDay();
     if(dow!==0 && dow!==6 && !isRoHoliday(iso)) n++;
     d.setDate(d.getDate()+1);
