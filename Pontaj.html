@@ -1449,6 +1449,7 @@ function renderTodayHero(rec){
     } else if(rec&&rec.checkIn&&rec.checkOut){
       chip.className='badge badge-gray'; chip.textContent='Încheiat';
       big.textContent=_fmtDur(_hm(rec.checkOut.time)-_hm(rec.checkIn.time)); sub.textContent=rec.checkIn.time+' – '+rec.checkOut.time;
+      if(_hm(rec.checkOut.time)<_hm(rec.checkIn.time)){ chip.className='badge badge-amber'; chip.textContent='De corectat'; sub.textContent=rec.checkIn.time+' – '+rec.checkOut.time+' · ieșirea e înaintea intrării, anunță administratorul'; }
     } else {
       chip.className='badge badge-gray'; chip.textContent='Nepontat';
       big.textContent='—'; sub.textContent='apasă când începi lucrul';
@@ -1513,15 +1514,36 @@ async function doCheck(kind){
   const t=todayISO();
   let rec=myTodayRecord();
   if(!rec){ rec={id:uid(),userId:currentUser.id,userName:currentUser.name,date:t}; }
+  // 14.12.2026: tipul (intrare/ieșire) se decide din datele de AZI din momentul salvării, nu din butonul afișat.
+  // Un ecran rămas deschis de ieri arăta „Ieșire” și crea azi o ieșire fără intrare (ex. intrare 06:56, ieșire 06:53).
+  let note='';
+  if(kind==='out' && !rec.checkIn){ kind='in'; note='Nu aveai intrare azi — s-a înregistrat ca INTRARE. '; }
+  else if(kind==='in' && rec.checkIn && !rec.checkOut){ kind='out'; note='Aveai deja intrare azi la '+rec.checkIn.time+' — s-a înregistrat ca IEȘIRE. '; }
+  else if(rec.checkIn && rec.checkOut){ btn.disabled=false; renderToday(); document.getElementById('gpsStatus').textContent='Programul de azi e deja încheiat ('+rec.checkIn.time+' – '+rec.checkOut.time+').'; return; }
   const jobId=isFieldWorker()?getSelectedJobId():'';
   const job=jobId?jobs.find(j=>j.id===jobId):null;
   const distKm=gps?distFromHQ(gps.lat,gps.lng):null;
   const entry={time:nowTime(), lat:gps?gps.lat:null, lng:gps?gps.lng:null, accuracy:gps?gps.accuracy:null, distKm, editedManually:false, device:getDeviceFingerprint(), jobId:job?job.id:null, jobName:job?job.name:null};
   if(kind==='in') rec.checkIn=entry; else rec.checkOut=entry;
+  records[rec.id]=rec;
   saveRecord(rec);
   btn.disabled=false;
-  document.getElementById('gpsStatus').textContent = gps ? '📍 Locație înregistrată' : '⚠ GPS indisponibil — s-a înregistrat doar ora';
+  renderToday();
+  document.getElementById('gpsStatus').textContent = note + (gps ? '📍 Locație înregistrată' : '⚠ GPS indisponibil — s-a înregistrat doar ora');
 }
+// 14.12.2026: la revenirea în aplicație sau la schimbarea zilei, ecranul „Azi” se recalculează (altfel rămânea starea de ieri)
+let _lastRenderDay=todayISO();
+function _refreshIfStale(force){
+  try{
+    if(!currentUser||_pendingCheckTimer) return;
+    const d=todayISO();
+    if(force||d!==_lastRenderDay){ _lastRenderDay=d; if(activeTab==='today') renderToday(); }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) _refreshIfStale(true); });
+window.addEventListener('focus',()=>_refreshIfStale(true));
+window.addEventListener('pageshow',()=>_refreshIfStale(true));
+setInterval(()=>_refreshIfStale(false),30000);
 function renderMyHistory(){
   const tbl=document.getElementById('myHistoryTable');
   const mine=Object.values(records).filter(r=>r.userId===currentUser.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
@@ -1573,7 +1595,8 @@ function renderTeam(){
   }
   let html='<thead><tr><th>Coleg</th><th>Intrare</th><th>Locație</th><th>Ieșire</th><th>Locație</th><th>Status</th><th></th></tr></thead><tbody>';
   rows.forEach(({u,r})=>{
-    const status = !r||!r.checkIn ? '<span class="badge badge-gray">Absent</span>' : !r.checkOut ? '<span class="badge badge-green">Prezent</span>' : '<span class="badge badge-gray">Program încheiat</span>';
+    const badOrder = r&&r.checkIn&&r.checkOut&&r.checkOut.time<r.checkIn.time;
+    const status = !r||!r.checkIn ? (r&&r.checkOut?'<span class="badge badge-amber" title="Ieșire fără intrare">Ieșire fără intrare</span>':'<span class="badge badge-gray">Absent</span>') : !r.checkOut ? '<span class="badge badge-green">Prezent</span>' : badOrder ? '<span class="badge badge-amber" title="Ora de ieșire e înaintea orei de intrare">De corectat</span>' : '<span class="badge badge-gray">Program încheiat</span>';
     const locIn = r&&r.checkIn&&r.checkIn.lat ? '<a href="https://www.google.com/maps?q='+r.checkIn.lat+','+r.checkIn.lng+'" target="_blank">hartă</a>' : '—';
     const locOut = r&&r.checkOut&&r.checkOut.lat ? '<a href="https://www.google.com/maps?q='+r.checkOut.lat+','+r.checkOut.lng+'" target="_blank">hartă</a>' : '—';
     const deplasare = r&&r.checkIn&&r.checkIn.distKm>50 ? ' <span class="badge badge-amber" title="Distanță față de Arad: '+r.checkIn.distKm+' km">🚗 Deplasare '+r.checkIn.distKm+'km</span>' : '';
