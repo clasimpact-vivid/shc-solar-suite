@@ -20,7 +20,7 @@
       W = window.innerWidth; H = window.innerHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(110, Math.max(35, W * H / 16000)));
+      var n = Math.round(Math.min(70, Math.max(25, W * H / 22000)));
       while (flakes.length < n) flakes.push(newFlake(true));
       flakes.length = n;
       var s = Math.round(Math.min(14, Math.max(6, W / 120)));
@@ -28,13 +28,31 @@
       stars.length = s;
     }
     function newFlake(anyY) {
-      var r = 1 + Math.random() * 2.6;
-      return { x: Math.random() * W, y: anyY ? Math.random() * H : -6, r: r, vy: 0.35 + r * 0.28 + Math.random() * 0.3,
+      var r = 3.5 + Math.random() * 6.5;
+      return { x: Math.random() * W, y: anyY ? Math.random() * H : -12, r: r, vy: 0.3 + r * 0.09 + Math.random() * 0.3, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.02,
                sw: 0.4 + Math.random() * 0.9, ph: Math.random() * 6.28, a: 0.45 + Math.random() * 0.45 };
     }
     function newStar() {
       return { x: Math.random() * W, y: Math.random() * H * 0.45, s: 3 + Math.random() * 5,
                t: -Math.random() * 9000, dur: 1400 + Math.random() * 1600, wait: 2500 + Math.random() * 7000 };
+    }
+    function drawFlake(x, y, r, rot, col) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.8, r / 6); ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (var k = 0; k < 6; k++) {
+        ctx.moveTo(0, 0); ctx.lineTo(0, -r);
+        var b = r * 0.55, l = r * 0.32;
+        ctx.moveTo(0, -b); ctx.lineTo(-l * 0.8, -b - l * 0.6);
+        ctx.moveTo(0, -b); ctx.lineTo(l * 0.8, -b - l * 0.6);
+        if (r > 6) {
+          var b2 = r * 0.28, l2 = r * 0.2;
+          ctx.moveTo(0, -b2); ctx.lineTo(-l2 * 0.8, -b2 - l2 * 0.6);
+          ctx.moveTo(0, -b2); ctx.lineTo(l2 * 0.8, -b2 - l2 * 0.6);
+        }
+        ctx.rotate(Math.PI / 3);
+      }
+      ctx.stroke(); ctx.restore();
     }
     function drawStar(x, y, s, a, col) {
       ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.translate(x, y);
@@ -54,8 +72,9 @@
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
         f.y += f.vy * dt; f.ph += 0.012 * dt; f.x += Math.sin(f.ph) * f.sw * 0.35 * dt;
-        if (f.y > H + 6 || f.x < -10 || f.x > W + 10) { flakes[i] = newFlake(false); continue; }
-        ctx.beginPath(); ctx.fillStyle = 'rgba(' + snow + ',' + f.a + ')'; ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+        if (f.y > H + 12 || f.x < -10 || f.x > W + 10) { flakes[i] = newFlake(false); continue; }
+        f.rot += f.vr * dt;
+        drawFlake(f.x, f.y, f.r, f.rot, 'rgba(' + snow + ',' + f.a + ')');
       }
       var starCol = light ? '#D97706' : '#FCD34D';
       for (var j = 0; j < stars.length; j++) {
