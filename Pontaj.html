@@ -816,8 +816,8 @@ html.light #topBar .btn-ghost{background:transparent;color:#CBD5E1;border-color:
   <div class="modal-card">
     <div class="modal-title">Corectează manual</div>
     <div class="row2">
-      <div class="field"><label>Ora intrare</label><input type="text" id="editInTime" placeholder="HH:mm" maxlength="5"></div>
-      <div class="field"><label>Ora ieșire <span style="font-weight:400;color:#94a3b8;">(gol = anulează ieșirea)</span></label><input type="text" id="editOutTime" placeholder="HH:mm" maxlength="5"></div>
+      <div class="field"><label>Ora intrare</label><input type="text" id="editInTime" placeholder="HH:mm" maxlength="5" inputmode="numeric"></div>
+      <div class="field"><label>Ora ieșire <span style="font-weight:400;color:#94a3b8;">(gol = anulează ieșirea)</span></label><input type="text" id="editOutTime" placeholder="HH:mm" maxlength="5" inputmode="numeric"></div>
     </div>
     <div class="field"><label>Motiv corectare *</label><textarea id="editReason" rows="2" placeholder="ex: am uitat să apăs Intrare la ora 8"></textarea></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
@@ -1563,6 +1563,7 @@ function renderMyHistory(){
 // ── TEAM TAB ──
 document.getElementById('teamDate').value=isoToDmy(todayISO());
 document.getElementById('teamDate').addEventListener('input',renderTeam);
+window.matchMedia&&window.matchMedia('(max-width:768px)').addEventListener&&window.matchMedia('(max-width:768px)').addEventListener('change',()=>{ try{ if(activeTab==='team') renderTeam(); }catch(e){} });
 document.getElementById('btnDeleteAllPontaj').addEventListener('click',()=>{
   if(!isSuperAdminPontaj()){ alert('Doar Alexandru Chirila sau Ionut Nicoras pot șterge toate înregistrările.'); return; }
   if(!confirm('Ștergi TOATE înregistrările de pontaj (inclusiv de test), pentru toți colegii? Această acțiune nu poate fi anulată.')) return;
@@ -1590,7 +1591,23 @@ function renderTeam(){
     const otherNames=[...new Set(allRecent.map(x=>x.userName||'?'))].join(', ');
     return ' <span class="badge badge-gray" style="opacity:.75" title="Pontat de pe acelasi dispozitiv ca: '+otherNames.replace(/"/g,'')+' - doar informativ">📱 același dispozitiv</span>';
   }
-  let html='<thead><tr><th>Coleg</th><th>Intrare</th><th>Locație</th><th>Ieșire</th><th>Locație</th><th>Status</th><th></th></tr></thead><tbody>';
+  // 14.12.2026: pe telefon, listă compactă cu butoanele Corectează / Șterge vizibile (tabelul lat ascundea butoanele în dreapta)
+  const _mobile=window.matchMedia&&window.matchMedia('(max-width:768px)').matches;
+  let html=_mobile?'<tbody>':'<thead><tr><th>Coleg</th><th>Intrare</th><th>Locație</th><th>Ieșire</th><th>Locație</th><th>Status</th><th></th></tr></thead><tbody>';
+  if(_mobile){
+    rows.forEach(({u,r})=>{
+      const badOrder = r&&r.checkIn&&r.checkOut&&r.checkOut.time<r.checkIn.time;
+      const st = !r||!r.checkIn ? (r&&r.checkOut?'<span class="badge badge-amber">Ieșire fără intrare</span>':'<span class="badge badge-gray">Absent</span>') : !r.checkOut ? '<span class="badge badge-green">Prezent</span>' : badOrder ? '<span class="badge badge-amber">De corectat</span>' : '<span class="badge badge-gray">Încheiat</span>';
+      const tin=r&&r.checkIn?r.checkIn.time+(r.checkIn.editedManually?' ✎':''):'—', tout=r&&r.checkOut?r.checkOut.time+(r.checkOut.editedManually?' ✎':''):'—';
+      const maps=(r&&r.checkIn&&r.checkIn.lat?' <a href="https://www.google.com/maps?q='+r.checkIn.lat+','+r.checkIn.lng+'" target="_blank">hartă intrare</a>':'')+(r&&r.checkOut&&r.checkOut.lat?' · <a href="https://www.google.com/maps?q='+r.checkOut.lat+','+r.checkOut.lng+'" target="_blank">hartă ieșire</a>':'');
+      html+='<tr><td style="padding:10px 0;border-bottom:1px solid #1e293b;">'+
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><b style="font-size:14px;">'+esc(u.name)+'</b>'+st+'</div>'+
+        '<div style="font-size:13px;margin-top:4px;">Intrare <b>'+tin+'</b> · Ieșire <b>'+tout+'</b></div>'+
+        (maps?'<div style="font-size:12px;margin-top:2px;">'+maps+'</div>':'')+
+        (isFullAccess()?'<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-ghost" style="padding:9px 16px;font-size:13px;" data-edit-uid="'+u.id+'" data-edit-date="'+date+'">Corectează</button>'+(r?'<button class="btn btn-ghost" style="padding:9px 16px;font-size:13px;color:#ef4444;border-color:#7f1d1d;" data-del-record="'+r.id+'">Șterge</button>':'')+'</div>':'')+
+        '</td></tr>';
+    });
+  } else
   rows.forEach(({u,r})=>{
     const badOrder = r&&r.checkIn&&r.checkOut&&r.checkOut.time<r.checkIn.time;
     const status = !r||!r.checkIn ? (r&&r.checkOut?'<span class="badge badge-amber" title="Ieșire fără intrare">Ieșire fără intrare</span>':'<span class="badge badge-gray">Absent</span>') : !r.checkOut ? '<span class="badge badge-green">Prezent</span>' : badOrder ? '<span class="badge badge-amber" title="Ora de ieșire e înaintea orei de intrare">De corectat</span>' : '<span class="badge badge-gray">Program încheiat</span>';
