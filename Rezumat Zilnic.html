@@ -180,7 +180,7 @@ async function renderInner(iso){
     fetchJson('solarcrm_v2'), fetchJson('shc_planning'), fetchJson('shc_visits'), fetchJson('shc_pontaj'), fetchJson('solarcrm_v2/pontajLeave')
   ]);
   const cfg = crmData.config || {};
-  const users = toArray(cfg.users);
+  const users = toArray(cfg.users).sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'}));
   const projects = toArray(crmData.projects);
   const allOffers = toArray(crmData.oferte_calculator);
   const planningProjects = toArray(planningData.projects);

@@ -284,7 +284,7 @@ const STAGE_DEFS = [
     docs:[]},
 ];
 
-let db=null, currentUser=null, loginUsers=[...DEFAULT_USERS], adminPw='12345', adminPin='1000';
+let db=null, currentUser=null, loginUsers=[...DEFAULT_USERS].sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'})), adminPw='12345', adminPin='1000';
 let dosare={}; let crmProjects=[];
 let activeDosarId=null;
 
@@ -317,7 +317,7 @@ function loadFirebase(){
   db.ref('solarcrm_v2/config').once('value', snap=>{
     const cfg=snap.val()||{};
     if(cfg.users&&Array.isArray(cfg.users)&&cfg.users.length){
-      loginUsers=[{id:'_admin',name:'Administrator',color:'#dc2626',password:cfg.adminPw||'12345'},...cfg.users];
+      loginUsers=[{id:'_admin',name:'Administrator',color:'#dc2626',password:cfg.adminPw||'12345'},...cfg.users].sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'})); // 14.12.2026: ordine alfabetică
     }
     if(cfg.adminPw) adminPw=cfg.adminPw;
     if(cfg.adminPin) adminPin=cfg.adminPin;

@@ -3752,7 +3752,7 @@ window._crmSharedUsers = [];
     db.ref('solarcrm_v2/config').once('value', function(snap){
       var cfg=snap.val()||{};
       if(cfg.users&&Array.isArray(cfg.users)&&cfg.users.length){
-        window._crmSharedUsers = cfg.users;
+        window._crmSharedUsers = cfg.users.slice().sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'}));
         if(window.renderUserCards) window.renderUserCards();
       }
     });

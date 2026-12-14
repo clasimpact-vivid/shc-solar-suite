@@ -2245,7 +2245,7 @@ class Component extends DCLogic {
       projects.sort((a,b)=>b.id-a.id);
       const cfg = data.config||{};
       const legacyU = this._fbData.legacyUsers;
-      const users = (cfg.users&&cfg.users.length)?cfg.users:((legacyU&&legacyU.length)?legacyU:DEFAULT_USERS);
+      const users = ((cfg.users&&cfg.users.length)?cfg.users:((legacyU&&legacyU.length)?legacyU:DEFAULT_USERS)).slice().sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'})); // 14.12.2026: ordine alfabetică
       const adminPw = cfg.adminPw||null;
       if(adminPw) this.adminPassword = adminPw;
       const adminPin = cfg.adminPin||null;
@@ -2994,7 +2994,8 @@ class Component extends DCLogic {
 
   // ─── RENDER ────────────────────────────────────────────────────────────────
   renderVals(){
-    const {view,filterType,filterStatus,search,selectedId,detailTab,showModal,editingId,form,projects:allProjects,currentUser,users,showUserModal,userModalMode,pwStep,pwInput,statusModal,showUserMgmt,showFollowUpForm,fuNoteInput,fuDateInput,fuDateInputDmy,userMgmtMode,editingUserId,umForm,mobileSidebarOpen,chatUnread}=this.state;
+    const {view,filterType,filterStatus,search,selectedId,detailTab,showModal,editingId,form,projects:allProjects,currentUser,users:_usersRaw,showUserModal,userModalMode,pwStep,pwInput,statusModal,showUserMgmt,showFollowUpForm,fuNoteInput,fuDateInput,fuDateInputDmy,userMgmtMode,editingUserId,umForm,mobileSidebarOpen,chatUnread}=this.state;
+    const users=[...(_usersRaw||[])].sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'})); // 14.12.2026: ordine alfabetică
     let projects = allProjects;
 
     const preFiltered=this.getPreFiltered();

@@ -913,7 +913,7 @@ function weekKeyOf(monday){
 }
 function fmtDayShort(d){ return d.getDate()+' '+MONTH_NAMES[d.getMonth()].slice(0,3).toLowerCase(); }
 
-let db=null, currentUser=null, loginUsers=[...DEFAULT_USERS], adminPw='12345', adminPin='1000';
+let db=null, currentUser=null, loginUsers=[...DEFAULT_USERS].sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'})), adminPw='12345', adminPin='1000';
 let records={}; // id -> record
 let map=null, mapMarkers=[];
 
@@ -981,11 +981,8 @@ function loadFirebase(){
     if(cfg.users&&Array.isArray(cfg.users)&&cfg.users.length){
       loginUsers=[{id:'_admin',name:'Administrator',color:'#dc2626',password:cfg.adminPw||'12345'},
         ...cfg.users.filter(u=>u.id!=='_admin')];
-      // keep Nicoras/Chirila first if present
-      loginUsers.sort((a,b)=>{
-        const order=u=>u.id==='_admin'?0:u.id==='u_nicoras'?1:u.id==='u_chirila'?2:3;
-        return order(a)-order(b);
-      });
+      // 14.12.2026: ordine alfabetică (Administrator primul)
+      loginUsers.sort((a,b)=>(b.id==='_admin')-(a.id==='_admin')||String(a.name||'').localeCompare(String(b.name||''),'ro',{sensitivity:'base'}));
     }
     if(Array.isArray(cfg.companies)&&cfg.companies.length) COMPANIES=cfg.companies.filter(c=>c&&c.id);
     try{ populateFirmaSelects(); }catch(e){}
