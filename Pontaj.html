@@ -378,6 +378,36 @@ html:not(.light) .checkin-done{background:#1e293b;color:#94a3b8;}
 html.light #topBar .btn-ghost{background:transparent;color:#CBD5E1;border-color:#334155;}
 #topBar .shc-theme-btn{color:#CBD5E1;border-color:#334155;width:32px;height:30px;}
 [style*="cursor:pointer"], [style*="cursor: pointer"] { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:rgba(0,0,0,0.06); }
+
+/* 17.12.2026: cerere de concediu – formular nou */
+.lv-step{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin:14px 0 8px;}
+.lv-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.lv-type{min-height:58px;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid #1e3a5f;background:#0b1426;color:#f1f5f9;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-family:inherit;}
+.lv-type b{font-size:14px;} .lv-type span{font-size:11.5px;color:#94a3b8;}
+.lv-type.on{border:2px solid #F59E0B;background:rgba(245,158,11,.12);padding:9px 11px;}
+.lv-cal{border:1px solid #1e3a5f;border-radius:8px;padding:12px;background:#0b1426;max-width:460px;}
+.lv-cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px;font-weight:700;}
+.lv-cal-head button{width:40px;height:40px;border:0;background:transparent;color:#94a3b8;font-size:24px;cursor:pointer;border-radius:8px;}
+.lv-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;}
+.lv-grid .h{font-size:11px;font-weight:600;color:#64748b;padding:4px 0;}
+.lv-grid .d{height:38px;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums;border-radius:6px;cursor:pointer;color:#f1f5f9;border:0;background:transparent;font-family:inherit;padding:0;}
+.lv-grid .d.we{color:#64748b;} .lv-grid .d.hol{background:#FEE2E2;color:#991B1B;}
+.lv-grid .d.today{box-shadow:inset 0 0 0 1px #94A3B8;}
+.lv-grid .d.sel{background:#F59E0B;color:#0F172A;font-weight:700;border-radius:0;}
+.lv-grid .d.sel.first{border-radius:6px 0 0 6px;} .lv-grid .d.sel.last{border-radius:0 6px 6px 0;} .lv-grid .d.sel.first.last{border-radius:6px;}
+.lv-grid .d.taken{text-decoration:underline;text-decoration-color:#60a5fa;text-underline-offset:3px;}
+.lv-legend{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:#94a3b8;flex-wrap:wrap;}
+.lv-legend span{display:flex;align-items:center;gap:5px;} .lv-legend i{width:10px;height:10px;border-radius:2px;display:inline-block;}
+.lv-sum{background:#0F172A;color:#fff;border:1px solid #1e3a5f;border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;max-width:460px;}
+.lv-send{width:100%;max-width:460px;height:54px;border:0;border-radius:8px;background:#F59E0B;color:#0F172A;font-size:17px;font-weight:700;cursor:pointer;margin-top:12px;font-family:inherit;display:block;}
+.lv-send.ok{background:#DCFCE7;color:#166534;}
+.lv-send:disabled{opacity:.5;cursor:default;}
+html.light .lv-step{color:#475569;}
+html.light .lv-type{background:#fff;border-color:#E2E8F0;color:#0F172A;} html.light .lv-type span{color:#64748B;}
+html.light .lv-type.on{background:#FFFBEB;border-color:#F59E0B;}
+html.light .lv-cal{background:#fff;border-color:#E2E8F0;}
+html.light .lv-cal-head button{color:#475569;} html.light .lv-grid .d{color:#0F172A;} html.light .lv-grid .d.we{color:#94A3B8;}
+html.light .lv-grid .d.sel{color:#0F172A;} html.light .lv-grid .d.hol{color:#991B1B;}
 </style>
 </head>
 <body>
@@ -471,24 +501,30 @@ html.light #topBar .btn-ghost{background:transparent;color:#CBD5E1;border-color:
     <!-- TAB: CERERI (concedii + probleme) -->
     <div id="tab-cereri" class="tab-panel" style="display:none;">
       <div class="card">
-        <div class="section-title">Concediu / învoire</div>
-        <div class="row2" style="margin-bottom:10px;">
-          <div class="field"><label>Tip</label>
-            <select id="leaveType" class="form-select">
-              <option value="CO">Concediu de odihnă</option>
-              <option value="CM">Concediu medical</option>
-              <option value="IV">Învoire / liber o zi</option>
-              <option value="LN">Liber neplătit</option>
-            </select>
-          </div>
-          <div></div>
+        <div class="section-title">Cerere nouă de concediu / învoire</div>
+        <!-- 17.12.2026: formular nou – tip cu butoane, calendar cu perioada, zile lucrătoare calculate pe loc -->
+        <div class="lv-step">1 · Ce fel de cerere</div>
+        <div class="lv-types" id="lvTypes">
+          <button type="button" class="lv-type on" data-lv="CO"><b>Concediu de odihnă</b><span>zile din concediul anual</span></button>
+          <button type="button" class="lv-type" data-lv="CM"><b>Concediu medical</b><span>cu certificat medical</span></button>
+          <button type="button" class="lv-type" data-lv="IV"><b>Învoire</b><span>o zi sau câteva ore</span></button>
+          <button type="button" class="lv-type" data-lv="LN"><b>Liber neplătit</b><span>fără plată</span></button>
         </div>
-        <div class="row2" style="margin-bottom:10px;">
-          <div class="field"><label>De la data</label><input type="text" id="leaveFrom" class="form-input" placeholder="dd/mm/yyyy" maxlength="10"></div>
-          <div class="field"><label>Până la data</label><input type="text" id="leaveTo" class="form-input" placeholder="dd/mm/yyyy" maxlength="10"></div>
+        <select id="leaveType" style="display:none;"><option value="CO">Concediu de odihnă</option><option value="CM">Concediu medical</option><option value="IV">Învoire / liber o zi</option><option value="LN">Liber neplătit</option></select>
+        <div class="lv-step">2 · Perioada <span style="text-transform:none;letter-spacing:0;font-weight:500;" id="lvHint">— apasă prima zi, apoi ultima</span></div>
+        <div class="lv-cal">
+          <div class="lv-cal-head"><button type="button" id="lvPrev" aria-label="Luna anterioară">‹</button><span id="lvMonth"></span><button type="button" id="lvNext" aria-label="Luna următoare">›</button></div>
+          <div class="lv-grid" id="lvGrid"></div>
+          <div class="lv-legend"><span><i style="background:#F59E0B"></i>Selectat</span><span><i style="background:#FEE2E2"></i>Sărbătoare legală</span><span><i style="background:transparent;border:1px solid #94A3B8"></i>Azi</span></div>
         </div>
-        <div class="field" style="margin-bottom:10px;"><label>Motiv (opțional)</label><textarea id="leaveReason" class="form-input" rows="2" style="width:100%;"></textarea></div>
-        <button class="btn btn-sm" id="btnSubmitLeave" style="background:#f59e0b;color:#fff;">Trimite cererea</button>
+        <input type="hidden" id="leaveFrom"><input type="hidden" id="leaveTo">
+        <div class="lv-sum" id="lvSum">
+          <div><div id="lvSumType" style="font-size:12.5px;color:#94A3B8;">Concediu de odihnă</div><div id="lvSumPer" style="font-size:15px;font-weight:600;">Alege perioada în calendar</div><div id="lvSumWarn" style="font-size:12px;color:#FCD34D;margin-top:2px;"></div></div>
+          <div style="text-align:right;"><div id="lvSumN" style="font-size:26px;font-weight:700;color:#FCD34D;line-height:1;">–</div><div style="font-size:11.5px;color:#94A3B8;">zile lucrătoare</div></div>
+        </div>
+        <div class="lv-step">3 · Motiv (opțional)</div>
+        <textarea id="leaveReason" class="form-input" rows="2" style="width:100%;font-size:16px;" placeholder="ex: sărbători în familie"></textarea>
+        <button id="btnSubmitLeave" class="lv-send">Trimite cererea</button>
         <div id="leaveFilterBar" style="display:none;margin-top:16px;background:#0d1b2e;border:1px solid #1e3a5f;border-radius:10px;padding:12px;">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
             <div class="field" style="flex:1;min-width:120px;"><label>De la</label><input type="text" id="lvFltFrom" class="form-input" placeholder="ZZ/LL/AAAA" maxlength="10"></div>
@@ -2616,6 +2652,7 @@ function sendLeaveEmail(l, decision){
   emailjs.send('service_4t7t08c','template_rffz9zh',{to_email:to.join(','), subject, message}).catch(()=>{});
 }
 function renderCereri(){
+  try{ if(!document.getElementById('btnSubmitLeave').classList.contains('ok')) lvRender(); }catch(e){}
   const admin=canApproveLeave();
   const tbl=document.getElementById('leaveTable');
   const fb=document.getElementById('leaveFilterBar'); if(fb) fb.style.display=admin?'block':'none';
@@ -2745,16 +2782,67 @@ document.getElementById('btnLvExportPdf').addEventListener('click',exportLeaveLi
 try{ populateFirmaSelects(); }catch(e){}
 document.getElementById('btnLvExportXls').addEventListener('click',exportLeaveCentralizator);
 document.getElementById('btnLvFltReset').addEventListener('click',()=>{ ['lvFltFrom','lvFltTo'].forEach(id=>document.getElementById(id).value=''); document.getElementById('lvFltStatus').value=''; document.getElementById('lvFltFirma').value=''; document.getElementById('lvFltSort').value='ts'; renderCereri(); });
+// 17.12.2026: cerere de concediu – tip cu butoane, calendar, zile lucrătoare pe loc
+const LV={type:'CO',from:'',to:'',m:null};
+const LV_MONTHS=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+function lvIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function lvMine(){ return (leaveReqs||[]).filter(l=>currentUser&&l.userId===currentUser.id&&l.status!=='R'); }
+function lvRender(){
+  if(!LV.m){ const t=new Date(); LV.m=new Date(t.getFullYear(),t.getMonth(),1); }
+  document.getElementById('lvMonth').textContent=LV_MONTHS[LV.m.getMonth()]+' '+LV.m.getFullYear();
+  const first=new Date(LV.m), off=(first.getDay()+6)%7, dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  const today=todayISO(), mine=lvMine();
+  let h=['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].map(x=>'<span class="h">'+x+'</span>').join('');
+  for(let i=0;i<off;i++) h+='<span></span>';
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(first.getFullYear(),first.getMonth(),d), iso=lvIso(dt), dw=(dt.getDay()+6)%7;
+    const lo=LV.from, hi=LV.to||LV.from;
+    const sel=lo&&iso>=lo&&iso<=hi;
+    const taken=mine.some(l=>iso>=l.from&&iso<=l.to);
+    const cls=['d']; if(dw>=5) cls.push('we'); if(isRoHoliday(iso)) cls.push('hol'); if(iso===today) cls.push('today'); if(taken) cls.push('taken');
+    if(sel){ cls.push('sel'); if(iso===lo) cls.push('first'); if(iso===hi) cls.push('last'); }
+    h+='<button type="button" class="'+cls.join(' ')+'" data-iso="'+iso+'"'+(taken?' title="Ai deja o cerere în această zi"':'')+'>'+d+'</button>';
+  }
+  document.getElementById('lvGrid').innerHTML=h;
+  lvSummary();
+}
+function lvSummary(){
+  const nm={CO:'Concediu de odihnă',CM:'Concediu medical',IV:'Învoire',LN:'Liber neplătit'}[LV.type];
+  document.getElementById('lvSumType').textContent=nm;
+  const per=document.getElementById('lvSumPer'), n=document.getElementById('lvSumN'), w=document.getElementById('lvSumWarn'), btn=document.getElementById('btnSubmitLeave');
+  w.textContent='';
+  if(!LV.from){ per.textContent='Alege perioada în calendar'; n.textContent='–'; btn.disabled=true; document.getElementById('lvHint').textContent='— apasă prima zi, apoi ultima'; return; }
+  const to=LV.to||LV.from;
+  per.textContent=isoToDmy(LV.from)+(to!==LV.from?' – '+isoToDmy(to):'');
+  const k=countWorkingDays(LV.from,to); n.textContent=k;
+  document.getElementById('lvHint').textContent=LV.to?'— apasă din nou ca să alegi altă perioadă':'— acum apasă ultima zi (sau trimite pentru o singură zi)';
+  const ov=lvMine().find(l=>!(to<l.from||LV.from>l.to));
+  if(ov) w.textContent='⚠ Se suprapune cu cererea ta '+isoToDmy(ov.from)+' – '+isoToDmy(ov.to)+(ov.status==='A'?' (aprobată)':' (în așteptare)')+'.';
+  else if(!k) w.textContent='⚠ Perioada are doar zile libere (weekend / sărbători).';
+  btn.disabled=!k||!!ov;
+  document.getElementById('leaveFrom').value=isoToDmy(LV.from); document.getElementById('leaveTo').value=isoToDmy(to);
+}
+document.getElementById('lvTypes').addEventListener('click',e=>{ const b=e.target.closest('[data-lv]'); if(!b) return; LV.type=b.dataset.lv; document.getElementById('leaveType').value=LV.type; document.querySelectorAll('#lvTypes .lv-type').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b?'true':'false'); }); lvSummary(); lvResetSend(); });
+document.getElementById('lvGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-iso]'); if(!b) return; const iso=b.dataset.iso;
+  if(!LV.from||LV.to){ LV.from=iso; LV.to=''; } else if(iso<LV.from){ LV.to=LV.from; LV.from=iso; } else LV.to=iso;
+  lvResetSend(); lvRender(); });
+document.getElementById('lvPrev').addEventListener('click',()=>{ LV.m=new Date(LV.m.getFullYear(),LV.m.getMonth()-1,1); lvRender(); });
+document.getElementById('lvNext').addEventListener('click',()=>{ LV.m=new Date(LV.m.getFullYear(),LV.m.getMonth()+1,1); lvRender(); });
+let _lvOkTimer=null;
+function lvResetSend(){ const btn=document.getElementById('btnSubmitLeave'); if(btn.classList.contains('ok')){ btn.classList.remove('ok'); btn.textContent='Trimite cererea'; } }
 document.getElementById('btnSubmitLeave').addEventListener('click',()=>{
-  const type=document.getElementById('leaveType').value;
-  const from=dmyToIso(document.getElementById('leaveFrom').value);
-  const to=dmyToIso(document.getElementById('leaveTo').value);
+  const type=LV.type, from=LV.from, to=LV.to||LV.from;
   const reason=document.getElementById('leaveReason').value.trim();
-  if(!from||!to){ alert('Completează perioada (de la / până la).'); return; }
+  if(!from){ alert('Alege perioada în calendar.'); return; }
+  if(!countWorkingDays(from,to)){ alert('Perioada aleasă are doar zile libere.'); return; }
   const l={id:'lv_'+uid(),userId:currentUser.id,userName:currentUser.name,firma:currentUser.firma||firmaOfUser(currentUser.id),type,from,to,reason,status:'P',ts:Date.now()};
   saveLeave(l);
-  document.getElementById('leaveFrom').value=''; document.getElementById('leaveTo').value=''; document.getElementById('leaveReason').value='';
+  LV.from=''; LV.to=''; document.getElementById('leaveReason').value='';
+  lvRender();
+  const btn=document.getElementById('btnSubmitLeave'); btn.disabled=false; btn.classList.add('ok'); btn.textContent='✓ Trimisă · așteaptă aprobarea';
+  clearTimeout(_lvOkTimer); _lvOkTimer=setTimeout(()=>{ lvResetSend(); lvSummary(); },4000);
 });
+lvRender();
 document.getElementById('btnSubmitProb').addEventListener('click',async ()=>{
   const cat=document.getElementById('probCat').value;
   const desc=document.getElementById('probDesc').value.trim();
@@ -2767,7 +2855,7 @@ document.getElementById('btnSubmitProb').addEventListener('click',async ()=>{
   document.getElementById('probDesc').value=''; fileInput.value='';
   btn.disabled=false; btn.textContent='Trimite raportul';
 });
-addDateMask('leaveFrom'); addDateMask('leaveTo');
+
 
 // ── PROCES VERBAL TAB ──
 let signCtx=null, signDrawing=false, signHasContent=false;
@@ -3140,7 +3228,7 @@ function addCalendarPicker(textId){
   });
 }
 addCalendarPicker('teamDate'); addCalendarPicker('exportFrom'); addCalendarPicker('exportTo'); addCalendarPicker('taskDue'); addCalendarPicker('taskFollowUpDate');
-addCalendarPicker('leaveFrom'); addCalendarPicker('leaveTo');
+
 
 populateLoginUsers();
 loadFirebase();
