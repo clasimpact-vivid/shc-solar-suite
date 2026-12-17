@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="./shc-theme.js?v=2" data-native="dark"></script>
+<script src="./shc-notify.js?v=1" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planificare Șantier — SHC Solar Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -509,7 +510,7 @@ function doLogin(){
   completeLoginAs(u);
 }
 function completeLoginAs(u){
-  currentUser=u;
+  currentUser=u; try{ if(window.SHCNotify) SHCNotify.identify(u); }catch(e){}
   document.getElementById('loginOverlay').style.display='none';
   const _pin=document.getElementById('officePinOverlay'); if(_pin) _pin.style.display='none';
   document.getElementById('app').style.display='flex';

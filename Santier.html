@@ -2,6 +2,7 @@
 <html lang="ro"><head>
 <meta charset="utf-8">
 <script src="./shc-theme.js?v=2" data-native="dark"></script>
+<script src="./shc-notify.js?v=1" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Șantier — SHC Solar Suite</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -368,7 +369,7 @@ document.getElementById('loginPassword').addEventListener('keydown',e=>{ if(e.ke
 </script>
 <script>
 function completeLoginAs(u){
-  currentUser=u;
+  currentUser=u; try{ if(window.SHCNotify) SHCNotify.identify(u); }catch(e){}
   try{ sessionStorage.setItem('shc_sso_user', JSON.stringify({id:u.id,name:u.name,color:u.color,role:u.role,apps:u.apps||null})); }catch(e){}
   document.getElementById('loginOverlay').style.display='none';
   const pin=document.getElementById('officePinOverlay'); if(pin) pin.style.display='none';

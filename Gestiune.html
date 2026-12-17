@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script src="./shc-theme.js?v=2" data-native="dark"></script>
+<script>window.SHC_NOTIFY_SELF=true;</script>
+<script src="./shc-notify.js?v=1" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestiune — SHC Solar Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -182,7 +184,7 @@ a:hover{color:#93c5fd;}
 
   <div id="gestLayout" style="flex:1;display:flex;flex-direction:column;min-height:0;">
   <div style="display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #1e3a5f;padding:0 12px;background:#0a1628;flex:none;">
-    <button data-gtab="stoc" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">📦 Stoc</button><button data-gtab="gri" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">⏳ Zona gri <span id="griBadge" style="display:none;background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:10.5px;margin-left:4px;"></span></button><button data-gtab="transfer" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">🔁 Transferuri</button><button data-gtab="inventar" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">📋 Inventar</button><button data-gtab="import" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">⬆ Import</button><button data-gtab="calitate" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">🧹 Calitate date</button>
+    <button data-gtab="stoc" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">📦 Stoc</button><button data-gtab="facturi" id="fTabBtn" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;display:none;">🧾 Facturi furnizori <span id="fBadge" style="display:none;background:#f59e0b;color:#0f172a;border-radius:999px;padding:1px 7px;font-size:10.5px;margin-left:4px;"></span></button><button data-gtab="gri" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">⏳ Zona gri <span id="griBadge" style="display:none;background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:10.5px;margin-left:4px;"></span></button><button data-gtab="transfer" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">🔁 Transferuri</button><button data-gtab="inventar" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">📋 Inventar</button><button data-gtab="import" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">⬆ Import</button><button data-gtab="calitate" class="gtab" style="background:none;border:none;border-bottom:2px solid transparent;color:#94a3b8;padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">🧹 Calitate date</button>
   </div>
   <div id="gestMain" style="flex:1;overflow:auto;padding:16px;">
     <div id="gView_stoc" class="gview">
@@ -279,6 +281,82 @@ a:hover{color:#93c5fd;}
     <div id="gView_calitate" class="gview" style="display:none;">
       <div id="calContent"></div>
     </div>
+    <!-- 17.12.2026: Facturi furnizori — introducere, aprobare Ionuț peste 3.000 lei (cu TVA), plată Eszter -->
+    <div id="gView_facturi" class="gview" style="display:none;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;">
+        <button id="fNew" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">+ Factură nouă</button>
+        <input id="fSearch" placeholder="🔍 Furnizor, CUI, serie, număr, descriere..." style="background:#0b1426;border:1px solid #1e3a5f;color:#f1f5f9;border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;outline:none;flex:1;min-width:200px;">
+        <select id="fStatus" style="background:#0b1426;border:1px solid #1e3a5f;color:#f1f5f9;border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;outline:none;">
+          <option value="active">Neplătite</option><option value="asteapta">De aprobat (Ionuț)</option><option value="plata">De plată</option><option value="overdue">Scadență depășită</option><option value="platita">Plătite</option><option value="respinsa">Respinse</option><option value="">Toate</option>
+        </select>
+        <button id="fExport" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">📊 Export</button>
+      </div>
+      <div id="fKpi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;"></div>
+      <div id="fRule" style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Facturile cu total de plată (cu TVA) de <b>până la 3.000 lei</b> se plătesc direct. Peste 3.000 lei e nevoie de <b>aprobarea lui Ionuț Nicoraș</b>, care e anunțat pe email și printr-o fereastră în suită.</div>
+      <div id="fList"></div>
+    </div>
+<!-- 17.12.2026: modal factură furnizor -->
+<div id="fModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3000;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;">
+  <div style="background:#0d1b2e;border:1px solid #1e3a5f;border-radius:14px;width:640px;max-width:100%;padding:20px;color:#f1f5f9;">
+    <div style="display:flex;align-items:center;margin-bottom:14px;"><div id="fModalTitle" style="font-size:16px;font-weight:800;flex:1;">Factură nouă</div><button id="fClose" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;">×</button></div>
+    <div class="f-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <label class="f-l" style="grid-column:1/-1;">Furnizor *<input id="fFurnizor" list="fFurnList" autocomplete="off"></label>
+      <datalist id="fFurnList"></datalist>
+      <label class="f-l">CUI furnizor<input id="fCui" autocomplete="off" placeholder="ex: RO12345678"></label>
+      <label class="f-l">Serie<input id="fSerie" autocomplete="off"></label>
+      <label class="f-l">Număr *<input id="fNumar" autocomplete="off"></label>
+      <label class="f-l">Data facturii *<input id="fData" placeholder="dd/mm/yyyy" maxlength="10"></label>
+      <label class="f-l">Scadența<input id="fScad" placeholder="dd/mm/yyyy" maxlength="10"></label>
+      <label class="f-l">Monedă<select id="fMoneda"><option>RON</option><option>EUR</option><option>USD</option></select></label>
+      <label class="f-l" id="fCursWrap" style="display:none;">Curs (lei pentru 1 unitate) *<input id="fCurs" inputmode="decimal" placeholder="ex: 4,9750"></label>
+      <label class="f-l">Valoare fără TVA<input id="fFara" inputmode="decimal" placeholder="0,00"></label>
+      <label class="f-l">TVA<input id="fTva" inputmode="decimal" placeholder="0,00"></label>
+      <label class="f-l">Total de plată (cu TVA) *<input id="fTotal" inputmode="decimal" placeholder="0,00"></label>
+      <div id="fRuleLive" style="grid-column:1/-1;font-size:12.5px;padding:9px 11px;border-radius:8px;background:#0b1426;border:1px solid #1e3a5f;"></div>
+      <label class="f-l" style="grid-column:1/-1;">Ce s-a cumpărat / descriere<textarea id="fDesc" rows="2"></textarea></label>
+      <label class="f-l">Lucrare (din CRM)<select id="fProiect"><option value="">— Fără legătură —</option></select></label>
+      <label class="f-l">Link document (PDF, SPV, Drive)<input id="fLink" placeholder="https://..."></label>
+      <label class="f-l" style="grid-column:1/-1;">Observații<input id="fObs"></label>
+    </div>
+    <div id="fErr" style="color:#f87171;font-size:12.5px;min-height:18px;margin-top:8px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button id="fCancel" style="background:transparent;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Anulează</button>
+      <button id="fSave" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Salvează</button>
+    </div>
+  </div>
+</div>
+<!-- 17.12.2026: modal plată / aprobări în așteptare -->
+<div id="fPayModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3001;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#0d1b2e;border:1px solid #1e3a5f;border-radius:14px;width:420px;max-width:100%;padding:20px;color:#f1f5f9;">
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Marchează ca plătită</div>
+    <div id="fPayInfo" style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;"></div>
+    <label class="f-l">Data plății *<input id="fPayDate" placeholder="dd/mm/yyyy" maxlength="10"></label>
+    <label class="f-l" style="margin-top:8px;">Modalitate<select id="fPayMet"><option>Ordin de plată</option><option>Card</option><option>Numerar</option><option>Compensare</option></select></label>
+    <label class="f-l" style="margin-top:8px;">Referință (nr. OP, chitanță)<input id="fPayRef"></label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button id="fPayCancel" style="background:transparent;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Anulează</button>
+      <button id="fPayOk" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Confirmă plata</button>
+    </div>
+  </div>
+</div>
+<div id="fPendModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3002;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#0d1b2e;border:1px solid #f59e0b;border-radius:14px;width:520px;max-width:100%;padding:20px;color:#f1f5f9;">
+    <div style="font-size:16px;font-weight:800;margin-bottom:10px;">🧾 <span id="fPendTitle"></span></div>
+    <div id="fPendList" style="max-height:50vh;overflow:auto;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button id="fPendLater" style="background:transparent;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Mai târziu</button>
+      <button id="fPendGo" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Vezi și aprobă</button>
+    </div>
+  </div>
+</div>
+<style>
+.f-l{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.03em;}
+.f-l input,.f-l select,.f-l textarea{background:#0b1426;border:1px solid #1e3a5f;color:#f1f5f9;border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit;outline:none;text-transform:none;letter-spacing:0;font-weight:500;}
+.f-card{background:#0d1b2e;border:1px solid #1e3a5f;border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+.f-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;}
+.f-btn{border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid #334155;background:transparent;color:#cbd5e1;}
+@media(max-width:600px){ .f-grid{grid-template-columns:1fr!important;} }
+</style>
   </div>
 </div>
 <div id="layout" style="display:none !important;">
@@ -1502,6 +1580,7 @@ function gLoad(){
   db.ref('shc_gestiune/imports').on('value',snap=>{ gImports=snap.val()||{}; gAfterImports(); });
   db.ref('shc_gestiune/gri').on('value',snap=>{ gGri=snap.val()||{}; gRenderGri(); gRenderStoc(); gBadge(); });
   db.ref('shc_gestiune/transfers').on('value',snap=>{ gTr=snap.val()||{}; gRenderTransfers(); });
+  db.ref('shc_gestiune/facturi').on('value',snap=>{ fData=snap.val()||{}; fRender(); fShowPending(); });
 }
 function gImportsSorted(type){ return Object.values(gImports).filter(i=>!type||i.type===type).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0)); }
 function gGetSnap(id){ if(gSnapCache[id]) return Promise.resolve(gSnapCache[id]); return db.ref('shc_gestiune/snapshots/'+id).once('value').then(s=>{ gSnapCache[id]=s.val()||{}; return gSnapCache[id]; }); }
@@ -1796,11 +1875,244 @@ document.getElementById('stocFisa').addEventListener('click',()=>{
   gDownloadCsv(csv,'Fisa_inventar_'+gf.replace(/[^A-Za-z0-9]+/g,'_')+'_'+gToday()+'.csv');
   alert('Fișa conține '+rows.length+' articole.\n\nCompletează coloana „cant_fin" cu cantitatea numărată, salvează ca CSV și import-o în ⬆ Import → „Inventar faptic".\n\nRândurile lăsate goale se consideră 0 (nenumărate).');
 });
+// ═════════════ FACTURI FURNIZORI (17.12.2026) ═════════════
+// Total cu TVA ≤ 3.000 lei → De plată (Eszter plătește). Peste 3.000 lei → aprobarea lui Ionuț Nicoraș (email + fereastră în suită).
+const F_PRAG=3000;
+let fData={}, fEditId=null, fPayId=null, fPendShown=false;
+const F_ST={asteapta:{l:'Așteaptă aprobarea lui Ionuț',bg:'rgba(245,158,11,.15)',c:'#fbbf24'},de_plata:{l:'De plată',bg:'rgba(59,130,246,.15)',c:'#60a5fa'},aprobata:{l:'Aprobată · de plată',bg:'rgba(34,197,94,.15)',c:'#4ade80'},respinsa:{l:'Respinsă',bg:'rgba(239,68,68,.15)',c:'#f87171'},platita:{l:'Plătită',bg:'rgba(148,163,184,.15)',c:'#94a3b8'}};
+function fNum(v){ let s=String(v==null?'':v).replace(/\s|lei|ron/gi,''); if(!s) return 0; if(s.includes(',')){ s=s.replace(/\./g,'').replace(',','.'); } else if(/^\d{1,3}(\.\d{3})+$/.test(s)){ s=s.replace(/\./g,''); } const x=parseFloat(s); return isNaN(x)?0:x; }
+function fIsEszter(){ return gHas('simon','eszter'); }
+function fIsApprover(){ return !!currentUser && (currentUser.id==='u_nicoras'||gHas('nicoras','ionut')); }
+function fCanUse(){ return gIsBoss()||fIsEszter(); }
+function fCanPay(){ return fIsEszter()||gIsBoss(); }
+function fApproverUser(){ return (loginUsers||[]).find(u=>u.id==='u_nicoras')||(loginUsers||[]).find(u=>{ const t=gTok(u.name); return t.includes('nicoras')&&t.includes('ionut'); }); }
+function fEszterUser(){ return (loginUsers||[]).find(u=>{ const t=gTok(u.name); return t.includes('simon')&&t.includes('eszter'); }); }
+function fLei(x){ return Math.round(fNum(x.total)*(x.moneda&&x.moneda!=='RON'?fNum(x.curs):1)*100)/100; }
+function fNeeds(x){ return fLei(x)>F_PRAG; }
+function fOverdue(x){ return x.scadenta && x.scadenta<gToday() && x.status!=='platita' && x.status!=='respinsa'; }
+function fLabel(x){ return (x.serie?x.serie+' ':'')+(x.numar||''); }
+function fMail(to,subject,message){ if(!to) return Promise.resolve(false); return fetch('https://shc-mail-relay.damp-resonance-4b65.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to_email:to,subject,message})}).then(r=>r.ok).catch(()=>false); }
+function fLog(x,action,detail){ x.history=Array.isArray(x.history)?x.history:[]; x.history.push({t:Date.now(),by:currentUser?currentUser.name:'',action,detail:detail||''}); }
+function fSave(x){ fData[x.id]=x; try{ fRender(); }catch(e){} if(db) return db.ref('shc_gestiune/facturi/'+x.id).set(x); return Promise.resolve(); }
+function fDetails(x){ return 'Furnizor: '+(x.furnizor||'')+(x.cui?' ('+x.cui+')':'')+'\nFactura: '+fLabel(x)+' din '+gI2D(x.data)+(x.scadenta?'\nScadența: '+gI2D(x.scadenta):'')+'\nTotal de plată: '+gFmt(fNum(x.total))+' '+(x.moneda||'RON')+(x.moneda&&x.moneda!=='RON'?' (= '+gFmt(fLei(x))+' lei la cursul '+x.curs+')':'')+(x.desc?'\nDescriere: '+x.desc:'')+(x.proiectNume?'\nLucrare: '+x.proiectNume:'')+(x.link?'\nDocument: '+x.link:'')+'\nIntrodusă de: '+(x.createdBy||''); }
+function fNotifyApprover(x){
+  const u=fApproverUser();
+  if(!u||!u.email){ alert('Factura a fost salvată și așteaptă aprobarea lui Ionuț.\n\nAtenție: Ionuț nu are adresa de email completată în Utilizatori (CRM), deci nu a primit email. O va vedea în fereastra de aprobare când intră în suită.'); return; }
+  fMail(u.email,'Factură de aprobat: '+(x.furnizor||'')+' – '+gFmt(fLei(x))+' lei','Bună, Ionuț!\n\nO factură de peste '+gFmt(F_PRAG,0)+' lei așteaptă aprobarea ta înainte de plată:\n\n'+fDetails(x)+'\n\nAprobă sau respinge aici: https://suite.shc-group.ro/Gestiune.html#facturi\n\nSHC Solar Suite — Gestiune').then(ok=>{ if(ok&&db) db.ref('shc_gestiune/facturi/'+x.id+'/notifiedAt').set(Date.now()); });
+}
+function fNotifyDecision(x,approved){
+  const to=new Set(); const e=fEszterUser(); if(e&&e.email) to.add(e.email);
+  const cr=(loginUsers||[]).find(u=>u.name===x.createdBy); if(cr&&cr.email) to.add(cr.email);
+  const subj=(approved?'Factură aprobată: ':'Factură respinsă: ')+(x.furnizor||'')+' '+fLabel(x);
+  const msg=(approved?'Ionuț a aprobat plata facturii:\n\n':'Ionuț a respins factura:\n\n')+fDetails(x)+(approved?'':'\n\nMotiv: '+(x.rejectReason||''))+'\n\nhttps://suite.shc-group.ro/Gestiune.html#facturi\n\nSHC Solar Suite — Gestiune';
+  to.forEach(t=>fMail(t,subj,msg));
+}
+function fOpen(id){
+  fEditId=id||null; const x=id?fData[id]:null;
+  document.getElementById('fModalTitle').textContent=x?'Modifică factura '+fLabel(x):'Factură nouă';
+  const set=(k,v)=>{ document.getElementById(k).value=v==null?'':v; };
+  set('fFurnizor',x&&x.furnizor); set('fCui',x&&x.cui); set('fSerie',x&&x.serie); set('fNumar',x&&x.numar);
+  set('fData',x?gI2D(x.data):gI2D(gToday())); set('fScad',x&&x.scadenta?gI2D(x.scadenta):'');
+  set('fMoneda',(x&&x.moneda)||'RON'); set('fCurs',x&&x.curs?String(x.curs).replace('.',','):'');
+  const ns=v=>v==null||v===''?'':gFmt(fNum(v));
+  set('fFara',x?ns(x.fara):''); set('fTva',x?ns(x.tva):''); set('fTotal',x?ns(x.total):'');
+  set('fDesc',x&&x.desc); set('fLink',x&&x.link); set('fObs',x&&x.obs);
+  const ps=document.getElementById('fProiect'); ps.innerHTML='<option value="">— Fără legătură —</option>'+(crmProjects||[]).map(p=>'<option value="'+gE(p.id)+'">'+gE((p.client||'Fără nume')+(p.address?' — '+p.address:''))+'</option>').join(''); ps.value=(x&&x.proiectId)||'';
+  const fl=document.getElementById('fFurnList'); const names=[...new Set(Object.values(fData).map(f=>f.furnizor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ro')); fl.innerHTML=names.map(n=>'<option value="'+gE(n)+'">').join('');
+  document.getElementById('fErr').textContent='';
+  fCursVis(); fRuleLive();
+  document.getElementById('fModal').style.display='flex';
+}
+function fCursVis(){ document.getElementById('fCursWrap').style.display=document.getElementById('fMoneda').value==='RON'?'none':''; }
+function fRuleLive(){
+  const x={total:document.getElementById('fTotal').value,moneda:document.getElementById('fMoneda').value,curs:document.getElementById('fCurs').value};
+  const el=document.getElementById('fRuleLive'); const lei=fLei(x);
+  if(!fNum(x.total)){ el.innerHTML='Completează totalul de plată (cu TVA).'; el.style.color='#94a3b8'; return; }
+  if(x.moneda!=='RON'&&!fNum(x.curs)){ el.innerHTML='Completează cursul ca să calculez valoarea în lei.'; el.style.color='#fbbf24'; return; }
+  el.innerHTML=lei>F_PRAG?'⚠ Total <b>'+gFmt(lei)+' lei</b> — peste '+gFmt(F_PRAG,0)+' lei: <b>necesită aprobarea lui Ionuț</b> înainte de plată.':'✓ Total <b>'+gFmt(lei)+' lei</b> — până în '+gFmt(F_PRAG,0)+' lei: se poate plăti direct.';
+  el.style.color=lei>F_PRAG?'#fbbf24':'#4ade80';
+}
+function fAutoTotal(){ const f=fNum(document.getElementById('fFara').value), t=fNum(document.getElementById('fTva').value); const tot=document.getElementById('fTotal'); if((f||t)&&!tot.dataset.manual){ tot.value=gFmt(f+t); } fRuleLive(); }
+function fSaveForm(){
+  const g=id=>document.getElementById(id).value.trim();
+  const err=m=>{ document.getElementById('fErr').textContent=m; };
+  const furnizor=g('fFurnizor'), numar=g('fNumar'), data=gD2I(g('fData')), scad=g('fScad')?gD2I(g('fScad')):'';
+  if(!furnizor) return err('Completează furnizorul.');
+  if(!numar) return err('Completează numărul facturii.');
+  if(!data) return err('Data facturii trebuie să fie în formatul zz/ll/aaaa.');
+  if(g('fScad')&&!scad) return err('Scadența trebuie să fie în formatul zz/ll/aaaa.');
+  const total=fNum(g('fTotal')); if(!(total>0)) return err('Completează totalul de plată (cu TVA).');
+  const moneda=g('fMoneda')||'RON', curs=moneda==='RON'?'':fNum(g('fCurs'));
+  if(moneda!=='RON'&&!(curs>0)) return err('Completează cursul pentru '+moneda+'.');
+  const cui=g('fCui').toUpperCase().replace(/\s/g,''), serie=g('fSerie').toUpperCase();
+  const key=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/g,'');
+  const dup=Object.values(fData).find(f=>f.id!==fEditId && key(f.serie)+key(f.numar)===key(serie)+key(numar) && ((cui&&key(f.cui)===key(cui))||key(f.furnizor)===key(furnizor)));
+  if(dup && !confirm('Există deja factura '+fLabel(dup)+' de la '+dup.furnizor+' din '+gI2D(dup.data)+' ('+F_ST[dup.status].l+').\n\nO salvezi totuși?')) return;
+  const old=fEditId?fData[fEditId]:null;
+  if(old&&old.status==='platita') return err('Factura e deja plătită și nu mai poate fi modificată.');
+  const pid=g('fProiect'), pr=(crmProjects||[]).find(p=>String(p.id)===pid);
+  const x=Object.assign({},old||{id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdBy:currentUser.name,createdById:currentUser.id,createdAt:Date.now(),history:[]},{
+    furnizor,cui,serie,numar,data,scadenta:scad||null,moneda,curs:curs||null,fara:g('fFara')?fNum(g('fFara')):null,tva:g('fTva')?fNum(g('fTva')):null,total,
+    desc:g('fDesc'),link:g('fLink'),obs:g('fObs'),proiectId:pid||null,proiectNume:pr?(pr.client||'')+(pr.address?' — '+pr.address:''):null,updatedAt:Date.now(),updatedBy:currentUser.name});
+  x.totalLei=fLei(x);
+  let notify=false;
+  if(!old){
+    x.status=fNeeds(x)?'asteapta':'de_plata'; fLog(x,'creată',gFmt(x.totalLei)+' lei'); notify=x.status==='asteapta';
+  } else {
+    const oldLei=fLei(old);
+    if(fNeeds(x)){
+      if(old.status==='de_plata'||old.status==='respinsa'||(old.status==='aprobata'&&x.totalLei>oldLei+0.009)){
+        if(old.status==='aprobata') fLog(x,'aprobare anulată','totalul a crescut de la '+gFmt(oldLei)+' la '+gFmt(x.totalLei)+' lei');
+        x.status='asteapta'; x.approvedBy=null; x.approvedAt=null; x.rejectReason=null; x.notifiedAt=null; notify=true;
+      }
+    } else if(old.status==='asteapta'||old.status==='respinsa'){ x.status='de_plata'; x.rejectReason=null; }
+    fLog(x,'modificată',gFmt(oldLei)+' → '+gFmt(x.totalLei)+' lei');
+  }
+  fSave(x).then(()=>{ document.getElementById('fModal').style.display='none'; if(notify) fNotifyApprover(x); }).catch(e=>err('Nu s-a putut salva: '+e.message));
+}
+function fApprove(id){
+  const x=fData[id]; if(!x||!fIsApprover()) return;
+  if(!confirm('Aprobi plata facturii '+fLabel(x)+' de la '+x.furnizor+' — '+gFmt(fLei(x))+' lei?')) return;
+  const y=Object.assign({},x,{status:'aprobata',approvedBy:currentUser.name,approvedAt:Date.now(),rejectReason:null}); fLog(y,'aprobată','');
+  fSave(y).then(()=>fNotifyDecision(y,true));
+}
+function fReject(id){
+  const x=fData[id]; if(!x||!fIsApprover()) return;
+  const why=prompt('Motivul respingerii facturii '+fLabel(x)+' de la '+x.furnizor+':'); if(why===null) return;
+  if(!why.trim()){ alert('Motivul e obligatoriu.'); return; }
+  const y=Object.assign({},x,{status:'respinsa',rejectReason:why.trim(),approvedBy:null,approvedAt:null,rejectedBy:currentUser.name,rejectedAt:Date.now()}); fLog(y,'respinsă',why.trim());
+  fSave(y).then(()=>fNotifyDecision(y,false));
+}
+function fPayOpen(id){
+  const x=fData[id]; if(!x) return;
+  if(!fCanPay()){ alert('Doar Eszter (sau Alexandru / Ionuț) poate marca facturile ca plătite.'); return; }
+  if(x.status==='asteapta'){ alert('Factura are '+gFmt(fLei(x))+' lei și așteaptă aprobarea lui Ionuț. Nu poate fi plătită înainte de aprobare.'); return; }
+  if(x.status==='respinsa'){ alert('Factura a fost respinsă de Ionuț. Nu se plătește.'); return; }
+  fPayId=id;
+  document.getElementById('fPayInfo').textContent=x.furnizor+' · '+fLabel(x)+' · '+gFmt(fNum(x.total))+' '+(x.moneda||'RON');
+  document.getElementById('fPayDate').value=gI2D(gToday()); document.getElementById('fPayRef').value='';
+  document.getElementById('fPayModal').style.display='flex';
+}
+function fPayConfirm(){
+  const x=fData[fPayId]; if(!x) return;
+  const d=gD2I(document.getElementById('fPayDate').value.trim()); if(!d){ alert('Data plății trebuie să fie în formatul zz/ll/aaaa.'); return; }
+  if(x.status==='asteapta'||x.status==='respinsa'){ alert('Factura nu mai e aprobată pentru plată.'); return; }
+  const y=Object.assign({},x,{status:'platita',paidDate:d,paidMethod:document.getElementById('fPayMet').value,paidRef:document.getElementById('fPayRef').value.trim(),paidBy:currentUser.name,paidAt:Date.now(),statusBeforePay:x.status});
+  fLog(y,'plătită',gI2D(d)+' · '+y.paidMethod+(y.paidRef?' · '+y.paidRef:''));
+  fSave(y).then(()=>{ document.getElementById('fPayModal').style.display='none'; });
+}
+function fUnpay(id){
+  const x=fData[id]; if(!x||!gIsBoss()) return;
+  if(!confirm('Anulezi marcarea ca plătită pentru '+fLabel(x)+'?')) return;
+  const y=Object.assign({},x,{status:x.statusBeforePay||(fNeeds(x)?'aprobata':'de_plata'),paidDate:null,paidMethod:null,paidRef:null,paidBy:null,paidAt:null}); fLog(y,'plată anulată','');
+  fSave(y);
+}
+function fDelete(id){
+  const x=fData[id]; if(!x) return;
+  if(x.status==='platita'&&!gIsBoss()){ alert('Factura plătită poate fi ștearsă doar de Alexandru sau Ionuț.'); return; }
+  if(!confirm('Ștergi definitiv factura '+fLabel(x)+' de la '+x.furnizor+'?')) return;
+  delete fData[id]; if(db) db.ref('shc_gestiune/facturi/'+id).remove(); fRender();
+}
+function fFiltered(){
+  const st=document.getElementById('fStatus').value, q=gTok(document.getElementById('fSearch').value).join(' ');
+  return Object.values(fData).filter(x=>{
+    if(st==='active'&&(x.status==='platita'||x.status==='respinsa')) return false;
+    if(st==='asteapta'&&x.status!=='asteapta') return false;
+    if(st==='plata'&&!(x.status==='de_plata'||x.status==='aprobata')) return false;
+    if(st==='overdue'&&!fOverdue(x)) return false;
+    if((st==='platita'||st==='respinsa')&&x.status!==st) return false;
+    if(q){ const hay=gTok([x.furnizor,x.cui,x.serie,x.numar,x.desc,x.obs,x.proiectNume].join(' ')).join(' '); if(!q.split(' ').every(w=>hay.includes(w))) return false; }
+    return true;
+  }).sort((a,b)=>{ const o=s=>({asteapta:0,aprobata:1,de_plata:1,respinsa:3,platita:4})[s]; return o(a.status)-o(b.status)||String(a.scadenta||'9').localeCompare(String(b.scadenta||'9'))||String(b.data).localeCompare(String(a.data)); });
+}
+function fRender(){
+  if(!document.getElementById('fList')) return;
+  fBadge();
+  const all=Object.values(fData), sum=a=>a.reduce((s,x)=>s+fLei(x),0);
+  const pend=all.filter(x=>x.status==='asteapta'), pay=all.filter(x=>x.status==='de_plata'||x.status==='aprobata'), od=all.filter(fOverdue);
+  const m=gToday().slice(0,7), paidM=all.filter(x=>x.status==='platita'&&String(x.paidDate||'').slice(0,7)===m);
+  const k=(t,v,s,c)=>'<div style="background:#0d1b2e;border:1px solid #1e3a5f;border-radius:12px;padding:12px;"><div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;">'+t+'</div><div style="font-size:20px;font-weight:800;color:'+c+';margin-top:4px;">'+v+'</div><div style="font-size:12px;color:#94a3b8;">'+s+'</div></div>';
+  document.getElementById('fKpi').innerHTML=k('De aprobat (Ionuț)',pend.length,gFmt(sum(pend))+' lei','#fbbf24')+k('De plată',pay.length,gFmt(sum(pay))+' lei','#60a5fa')+k('Scadență depășită',od.length,gFmt(sum(od))+' lei',od.length?'#f87171':'#94a3b8')+k('Plătite luna aceasta',paidM.length,gFmt(sum(paidM))+' lei','#4ade80');
+  const rows=fFiltered();
+  if(!rows.length){ document.getElementById('fList').innerHTML='<div style="color:#94a3b8;font-size:13px;padding:20px 0;">Nicio factură pentru filtrul ales.</div>'; return; }
+  document.getElementById('fList').innerHTML=rows.map(x=>{
+    const s=F_ST[x.status]||F_ST.de_plata, lei=fLei(x);
+    const btn=(a,l,st)=>'<button class="f-btn" data-fa="'+a+'" data-id="'+x.id+'" style="'+(st||'')+'">'+l+'</button>';
+    let acts='';
+    if(x.status==='asteapta'&&fIsApprover()) acts+=btn('ok','✓ Aprobă','background:#16a34a;color:#fff;border-color:#16a34a;')+btn('no','✕ Respinge','color:#f87171;border-color:#7f1d1d;');
+    if((x.status==='de_plata'||x.status==='aprobata')&&fCanPay()) acts+=btn('pay','💳 Marchează plătită','background:#2563eb;color:#fff;border-color:#2563eb;');
+    if(x.status!=='platita') acts+=btn('edit','Modifică');
+    if(x.status==='platita'&&gIsBoss()) acts+=btn('unpay','Anulează plata');
+    acts+=btn('hist','Istoric');
+    acts+=btn('del','Șterge','color:#f87171;border-color:#7f1d1d;');
+    const meta=[];
+    meta.push('Factura <b>'+gE(fLabel(x))+'</b> din '+gI2D(x.data));
+    if(x.scadenta) meta.push('scadența '+(fOverdue(x)?'<b style="color:#f87171;">'+gI2D(x.scadenta)+' – depășită</b>':gI2D(x.scadenta)));
+    if(x.cui) meta.push('CUI '+gE(x.cui));
+    const extra=[];
+    if(x.desc) extra.push(gE(x.desc));
+    if(x.proiectNume) extra.push('Lucrare: '+gE(x.proiectNume));
+    if(x.link) extra.push('<a href="'+gE(x.link)+'" target="_blank" rel="noopener" style="color:#60a5fa;">deschide documentul</a>');
+    if(x.status==='aprobata'&&x.approvedBy) extra.push('Aprobată de '+gE(x.approvedBy)+' la '+new Date(x.approvedAt).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}));
+    if(x.status==='respinsa') extra.push('<span style="color:#f87171;">Motiv respingere: '+gE(x.rejectReason||'')+'</span>');
+    if(x.status==='platita') extra.push('Plătită '+gI2D(x.paidDate)+' · '+gE(x.paidMethod||'')+(x.paidRef?' · '+gE(x.paidRef):'')+' · de '+gE(x.paidBy||''));
+    if(x.status==='asteapta') extra.push(x.notifiedAt?'Ionuț a fost anunțat pe email.':'<span style="color:#fbbf24;">Emailul către Ionuț nu a fost confirmat — vede factura în fereastra de aprobare.</span>');
+    extra.push('Introdusă de '+gE(x.createdBy||'')+(x.obs?' · '+gE(x.obs):''));
+    return '<div class="f-card"'+(fOverdue(x)?' style="border-color:#7f1d1d;"':'')+'>'+
+      '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><div style="flex:1;min-width:200px;"><div style="font-size:14.5px;font-weight:800;">'+gE(x.furnizor)+'</div><div style="font-size:12.5px;color:#cbd5e1;margin-top:2px;">'+meta.join(' · ')+'</div></div>'+
+      '<div style="text-align:right;"><div style="font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;">'+gFmt(fNum(x.total))+' '+gE(x.moneda||'RON')+'</div>'+(x.moneda&&x.moneda!=='RON'?'<div style="font-size:11.5px;color:#94a3b8;">'+gFmt(lei)+' lei</div>':'')+'<span class="f-chip" style="background:'+s.bg+';color:'+s.c+';margin-top:4px;">'+s.l+'</span></div></div>'+
+      '<div style="font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.5;">'+extra.join('<br>')+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">'+acts+'</div></div>';
+  }).join('');
+}
+function fBadge(){
+  const b=document.getElementById('fBadge'); if(!b) return;
+  const all=Object.values(fData);
+  const n=fIsApprover()?all.filter(x=>x.status==='asteapta').length:all.filter(x=>x.status==='de_plata'||x.status==='aprobata').length;
+  b.style.display=n?'inline-block':'none'; b.textContent=n;
+}
+function fShowPending(){
+  if(fPendShown||!fIsApprover()) return;
+  const pend=Object.values(fData).filter(x=>x.status==='asteapta'); if(!pend.length) return;
+  fPendShown=true;
+  document.getElementById('fPendTitle').textContent=pend.length===1?'O factură așteaptă aprobarea ta':pend.length+' facturi așteaptă aprobarea ta';
+  document.getElementById('fPendList').innerHTML=pend.map(x=>'<div style="padding:8px 0;border-bottom:1px solid #1e3a5f;font-size:13px;"><b>'+gE(x.furnizor)+'</b> · '+gE(fLabel(x))+'<br><span style="color:#94a3b8;">'+gFmt(fLei(x))+' lei'+(x.scadenta?' · scadența '+gI2D(x.scadenta):'')+(x.desc?' · '+gE(x.desc):'')+'</span></div>').join('');
+  document.getElementById('fPendModal').style.display='flex';
+}
+function fInitUI(){
+  document.getElementById('fNew').onclick=()=>fOpen(null);
+  document.getElementById('fClose').onclick=document.getElementById('fCancel').onclick=()=>{ document.getElementById('fModal').style.display='none'; };
+  document.getElementById('fSave').onclick=fSaveForm;
+  document.getElementById('fMoneda').onchange=()=>{ fCursVis(); fRuleLive(); };
+  ['fFara','fTva'].forEach(id=>document.getElementById(id).addEventListener('input',fAutoTotal));
+  document.getElementById('fTotal').addEventListener('input',e=>{ e.target.dataset.manual=e.target.value?'1':''; fRuleLive(); });
+  document.getElementById('fCurs').addEventListener('input',fRuleLive);
+  document.getElementById('fSearch').addEventListener('input',fRender);
+  document.getElementById('fStatus').addEventListener('change',fRender);
+  document.getElementById('fPayCancel').onclick=()=>{ document.getElementById('fPayModal').style.display='none'; };
+  document.getElementById('fPayOk').onclick=fPayConfirm;
+  document.getElementById('fPendLater').onclick=()=>{ document.getElementById('fPendModal').style.display='none'; };
+  document.getElementById('fPendGo').onclick=()=>{ document.getElementById('fPendModal').style.display='none'; document.getElementById('fStatus').value='asteapta'; gShowTab('facturi'); };
+  document.getElementById('fList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-fa]'); if(!b) return; const id=b.dataset.id, a=b.dataset.fa;
+    if(a==='ok') fApprove(id); else if(a==='no') fReject(id); else if(a==='pay') fPayOpen(id); else if(a==='edit'){ document.getElementById('fTotal').dataset.manual='1'; fOpen(id); } else if(a==='unpay') fUnpay(id); else if(a==='del') fDelete(id);
+    else if(a==='hist'){ const x=fData[id]; alert('Istoric '+fLabel(x)+'\n\n'+(x.history||[]).map(h=>new Date(h.t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' — '+h.by+': '+h.action+(h.detail?' ('+h.detail+')':'')).join('\n')); }
+  });
+  document.getElementById('fExport').onclick=()=>{
+    const rows=fFiltered(); if(!rows.length){ alert('Nicio factură de exportat.'); return; }
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"', n=v=>v==null||v===''?'':String(Math.round(fNum(v)*100)/100).replace('.',',');
+    let csv=['Furnizor','CUI','Serie','Număr','Data','Scadența','Monedă','Curs','Fără TVA','TVA','Total','Total lei','Status','Aprobată de','Plătită la','Modalitate','Referință','Descriere','Lucrare','Introdusă de'].join(';')+'\n';
+    rows.forEach(x=>{ csv+=[q(x.furnizor),q(x.cui),q(x.serie),q(x.numar),q(gI2D(x.data)),q(x.scadenta?gI2D(x.scadenta):''),q(x.moneda||'RON'),n(x.curs),n(x.fara),n(x.tva),n(x.total),n(fLei(x)),q((F_ST[x.status]||{}).l),q(x.approvedBy),q(x.paidDate?gI2D(x.paidDate):''),q(x.paidMethod),q(x.paidRef),q(x.desc),q(x.proiectNume),q(x.createdBy)].join(';')+'\n'; });
+    gDownloadCsv(csv,'Facturi_furnizori_'+gToday()+'.csv');
+  };
+  ['fData','fScad','fPayDate'].forEach(id=>{ try{ addDateMask(id); addCalendarPicker(id); }catch(e){} });
+}
+fInitUI();
 // ── Navigare ──
 function gShowTab(t){
   gTab=t; document.querySelectorAll('.gview').forEach(v=>v.style.display='none'); const v=document.getElementById('gView_'+t); if(v) v.style.display='block';
   document.querySelectorAll('.gtab').forEach(b=>{ const on=b.dataset.gtab===t; b.style.color=on?'#a78bfa':'#94a3b8'; b.style.borderBottomColor=on?'#a78bfa':'transparent'; });
-  if(t==='inventar') gRenderInventar(); if(t==='transfer') gRenderTransfers(); if(t==='gri'){ gRenderGri(); gRenderProposals(); } if(t==='calitate') gRenderCalitate();
+  if(t==='inventar') gRenderInventar(); if(t==='transfer') gRenderTransfers(); if(t==='gri'){ gRenderGri(); gRenderProposals(); } if(t==='calitate') gRenderCalitate(); if(t==='facturi') fRender();
 }
 document.querySelectorAll('.gtab').forEach(b=>b.addEventListener('click',()=>gShowTab(b.dataset.gtab)));
 ['stocSearch'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{ gStocLimit=1e9; gRenderStoc(); }));
@@ -1819,8 +2131,11 @@ const _gOrigEnter=enterApp;
 enterApp=function(u){
   if(!gCanAccess(u)){ alert('Nu ai acces la Gestiune. Acces: Chirilă, Nicoraș, Eszter, Ardelean.'); try{ officePinBuffer=''; }catch(e){} location.reload(); return; }
   _gOrigEnter(u);
+  try{ if(window.SHCNotify) SHCNotify.identify(u); }catch(e){}
+  document.getElementById('fTabBtn').style.display=fCanUse()?'':'none';
   if(!window._gStarted){ window._gStarted=true; gLoad(); }
-  gShowTab('stoc'); document.getElementById('impDate').value=gI2D(gToday());
+  gShowTab(fCanUse()&&location.hash==='#facturi'?'facturi':'stoc'); document.getElementById('impDate').value=gI2D(gToday());
+  fBadge(); fShowPending();
 };
 </script>
 </body>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="./shc-theme.js?v=2" data-native="light"></script>
+<script src="./shc-notify.js?v=1" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
 </head>
@@ -2627,7 +2628,7 @@ class Component extends DCLogic {
     }
   }
   loginUser(user){
-    try { sessionStorage.setItem('solarcrm_uid_v3',user.id); localStorage.removeItem('solarcrm_uid_v3'); } catch(e){}
+    try { sessionStorage.setItem('solarcrm_uid_v3',user.id); localStorage.removeItem('solarcrm_uid_v3'); } catch(e){} try{ if(window.SHCNotify) SHCNotify.identify(user); }catch(e){}
     this.shcAudit(user.name,user.role||'');
     this.setState({currentUser:user,showUserModal:false,pwStep:null,pwInput:'',pinMode:true,pinBuffer:''});
   }
