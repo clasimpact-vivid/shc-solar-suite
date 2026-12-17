@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script src="./shc-theme.js?v=2" data-native="dark"></script>
-<script src="./shc-notify.js?v=1" defer></script>
+<script src="./shc-notify.js?v=2" defer></script>
+<script src="./shc-bottomnav.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Logistică — SHC Solar Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -707,6 +708,19 @@ document.getElementById('btnLogout').addEventListener('click',()=>{
 function canDelete(){ return !!currentUser && (currentUser.id==='u_chirila'||currentUser.id==='u_nicoras'||currentUser.id==='_admin'); }
 
 // Mobile sidebar
+
+// 17.12.2026: meniu jos pe telefon – schimbă lista și o deschide
+try{ (function(){
+  const bar=document.querySelector('#sidebarHeader .tab-switch'); if(!bar||!window.SHCBottomNav) return;
+  const SHORT={tabComenzi:'Comenzi',tabProcese:'Procese verbale',tabSolicitari:'Solicitări',tabStoc:'Stoc'};
+  SHCBottomNav.init({
+    tabs:()=>[...bar.querySelectorAll('.tab-btn')].filter(b=>b.textContent.trim()), bar, mount:document.getElementById('app'), observe:[bar],
+    key:b=>b.id, label:b=>SHORT[b.id]||b.textContent.trim(),
+    icon:b=>{ const i=b.querySelector('.ico'); return i?i.textContent.trim():'•'; },
+    isActive:b=>b.classList.contains('active'),
+    after:()=>{ if(window.innerWidth<=768){ document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarBackdrop').style.display='block'; } }
+  });
+})(); }catch(e){ console.warn('bottomnav',e); }
 document.getElementById('btnHamburger').addEventListener('click',()=>{
   document.getElementById('sidebar').classList.add('open');
   document.getElementById('sidebarBackdrop').style.display='block';

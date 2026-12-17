@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <script src="./shc-theme.js?v=2" data-native="dark"></script>
 <script>window.SHC_NOTIFY_SELF=true;</script>
-<script src="./shc-notify.js?v=1" defer></script>
+<script src="./shc-notify.js?v=2" defer></script>
+<script src="./shc-bottomnav.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestiune — SHC Solar Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2126,6 +2127,21 @@ gPicker('griArt','griArtList',(k,it)=>{ const g=gGriQty(k), pd=gPendInv(k); docu
 gPicker('trArt','trArtList',(k,it)=>{ document.getElementById('trFrom').value=it.g; });
 ['griDue','impDate'].forEach(id=>{ try{ if(typeof addDateMask==='function') addDateMask(id); if(typeof addCalendarPicker==='function') addCalendarPicker(id); }catch(e){} });
 
+
+// 17.12.2026: meniu jos pe telefon
+try{ (function(){
+  const first=document.querySelector('.gtab'); if(!first||!window.SHCBottomNav) return;
+  const bar=first.parentNode;
+  const SHORT={stoc:'Stoc',facturi:'Facturi',gri:'Zona gri',transfer:'Transferuri',inventar:'Inventar',import:'Import',calitate:'Calitate date'};
+  SHCBottomNav.init({
+    tabs:()=>[...bar.querySelectorAll('.gtab')], bar, mount:document.getElementById('app'), observe:[bar],
+    key:b=>b.dataset.gtab, label:b=>SHORT[b.dataset.gtab]||b.textContent.trim(),
+    icon:b=>(b.textContent.trim().match(/^\S+/)||['•'])[0],
+    isActive:b=>b.style.borderBottomColor&&b.style.borderBottomColor!=='transparent',
+    badge:b=>{ const sp=b.querySelector('span'); return sp&&sp.style.display!=='none'?sp.textContent.trim():''; },
+    after:()=>{ try{ document.getElementById('gestMain').scrollTop=0; }catch(e){} }
+  });
+})(); }catch(e){ console.warn('bottomnav',e); }
 // ── Acces + pornire ──
 const _gOrigEnter=enterApp;
 enterApp=function(u){
