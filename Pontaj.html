@@ -408,6 +408,24 @@ html.light .lv-type.on{background:#FFFBEB;border-color:#F59E0B;}
 html.light .lv-cal{background:#fff;border-color:#E2E8F0;}
 html.light .lv-cal-head button{color:#475569;} html.light .lv-grid .d{color:#0F172A;} html.light .lv-grid .d.we{color:#94A3B8;}
 html.light .lv-grid .d.sel{color:#0F172A;} html.light .lv-grid .d.hol{color:#991B1B;}
+
+/* 17.12.2026: carduri „De aprobat” */
+.lv-count{min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border-radius:999px;background:#F59E0B;color:#0F172A;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;}
+.lv-firms{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.lv-firms button{height:32px;padding:0 12px;border-radius:999px;border:1px solid #334155;background:transparent;color:#cbd5e1;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+.lv-firms button.on{background:#F59E0B;border-color:#F59E0B;color:#0F172A;}
+.lv-req{background:#0b1426;border:1px solid #1e3a5f;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.lv-req .nm{font-size:15px;font-weight:700;} .lv-req .fm{font-size:12px;color:#94a3b8;}
+.lv-req .chip{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;background:#FEF3C7;color:#92400E;}
+.lv-req .per{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;} .lv-req .per span:last-child{color:#cbd5e1;font-variant-numeric:tabular-nums;}
+.lv-req .rs{font-size:12.5px;color:#94a3b8;} .lv-req .ov{font-size:12px;color:#fbbf24;}
+.lv-req .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px;}
+.lv-req .acts button{height:44px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.lv-req .rej{border:1px solid #475569;background:transparent;color:#f87171;} .lv-req .apr{border:0;background:#16A34A;color:#fff;}
+.lv-empty{font-size:13px;color:#94a3b8;padding:6px 0;}
+html.light .lv-firms button{border-color:#CBD5E1;color:#334155;} html.light .lv-firms button.on{color:#0F172A;}
+html.light .lv-req{background:#fff;border-color:#E2E8F0;} html.light .lv-req .fm,html.light .lv-req .rs{color:#64748B;} html.light .lv-req .per span:last-child{color:#475569;}
+html.light .lv-req .rej{background:#fff;border-color:#CBD5E1;color:#B91C1C;} html.light .lv-req .ov{color:#B45309;}
 </style>
 </head>
 <body>
@@ -500,6 +518,15 @@ html.light .lv-grid .d.sel{color:#0F172A;} html.light .lv-grid .d.hol{color:#991
 
     <!-- TAB: CERERI (concedii + probleme) -->
     <div id="tab-cereri" class="tab-panel" style="display:none;">
+      <!-- 17.12.2026: „De aprobat” – carduri pentru cei care aprobă concediile -->
+      <div class="card" id="lvApproveCard" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div class="section-title" style="margin:0;">Cereri de aprobat</div>
+          <span id="lvApproveCount" class="lv-count">0</span>
+        </div>
+        <div class="lv-firms" id="lvFirmPills"></div>
+        <div id="lvApproveList"></div>
+      </div>
       <div class="card">
         <div class="section-title">Cerere nouă de concediu / învoire</div>
         <!-- 17.12.2026: formular nou – tip cu butoane, calendar cu perioada, zile lucrătoare calculate pe loc -->
@@ -1044,7 +1071,7 @@ function loadFirebase(){
   });
   db.ref('solarcrm_v2/pontajLeave').on('value', snap=>{
     const raw=snap.val()||{}; leaveReqs=Object.values(raw).filter(Boolean).sort((a,b)=>b.ts-a.ts);
-    if(activeTab==='cereri') renderCereri();
+    if(activeTab==='cereri') renderCereri(); else { try{ if(currentUser) lvRenderApprovals(); }catch(e){} }
   });
   db.ref('solarcrm_v2/pontajProbs').on('value', snap=>{
     const raw=snap.val()||{}; probReports=Object.values(raw).filter(Boolean).sort((a,b)=>b.ts-a.ts);
@@ -2652,6 +2679,7 @@ function sendLeaveEmail(l, decision){
   emailjs.send('service_4t7t08c','template_rffz9zh',{to_email:to.join(','), subject, message}).catch(()=>{});
 }
 function renderCereri(){
+  try{ lvRenderApprovals(); }catch(e){}
   try{ if(!document.getElementById('btnSubmitLeave').classList.contains('ok')) lvRender(); }catch(e){}
   const admin=canApproveLeave();
   const tbl=document.getElementById('leaveTable');
@@ -2782,6 +2810,48 @@ document.getElementById('btnLvExportPdf').addEventListener('click',exportLeaveLi
 try{ populateFirmaSelects(); }catch(e){}
 document.getElementById('btnLvExportXls').addEventListener('click',exportLeaveCentralizator);
 document.getElementById('btnLvFltReset').addEventListener('click',()=>{ ['lvFltFrom','lvFltTo'].forEach(id=>document.getElementById(id).value=''); document.getElementById('lvFltStatus').value=''; document.getElementById('lvFltFirma').value=''; document.getElementById('lvFltSort').value='ts'; renderCereri(); });
+
+// 17.12.2026: „De aprobat” – carduri cu Aprobă / Respinge, filtru pe firmă, colegi deja plecați în aceeași perioadă
+let lvFirmFlt='';
+function lvRenderApprovals(){
+  const card=document.getElementById('lvApproveCard'); if(!card) return;
+  const admin=canApproveLeave();
+  const pendAll=admin?(leaveReqs||[]).filter(l=>l.status==='P'):[];
+  lvTabBadge(pendAll.length);
+  if(!admin){ card.style.display='none'; return; }
+  card.style.display='';
+  const firms=[['','Toate']].concat(COMPANIES.map(c=>[c.id,c.short]));
+  document.getElementById('lvFirmPills').innerHTML=firms.length>2?firms.map(([id,n])=>'<button type="button" data-lvf="'+id+'" class="'+(lvFirmFlt===id?'on':'')+'" aria-pressed="'+(lvFirmFlt===id)+'">'+esc(n)+'</button>').join(''):'';
+  const pend=pendAll.filter(l=>!lvFirmFlt||firmaOfLeave(l)===lvFirmFlt).sort((a,b)=>(a.from||'').localeCompare(b.from||''));
+  document.getElementById('lvApproveCount').textContent=pend.length;
+  const list=document.getElementById('lvApproveList');
+  if(!pend.length){ list.innerHTML='<div class="lv-empty">✓ Nicio cerere în așteptare'+(lvFirmFlt?' pentru firma aleasă':'')+'.</div>'; return; }
+  list.innerHTML=pend.map(l=>{
+    const n=countWorkingDays(l.from,l.to);
+    const per=l.from===l.to?isoToDmy(l.from):isoToDmy(l.from)+' – '+isoToDmy(l.to);
+    const others=(leaveReqs||[]).filter(x=>x.id!==l.id&&x.userId!==l.userId&&x.status==='A'&&!(x.to<l.from||x.from>l.to)).map(x=>x.userName).filter(Boolean);
+    const sent=l.ts?(()=>{ const d=new Date(l.ts); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); })():'';
+    return '<article class="lv-req"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div style="min-width:0;"><div class="nm">'+esc(l.userName||'—')+'</div><div class="fm">'+esc(companyById(firmaOfLeave(l)).short)+(sent?' · trimisă '+sent:'')+'</div></div><span class="chip">În așteptare</span></div>'+
+      '<div class="per"><span style="font-weight:600;">'+esc(LEAVE_LABELS[l.type]||l.type)+'</span><span>'+per+' · '+n+' '+(n===1?'zi':'zile')+'</span></div>'+
+      '<div class="rs">'+(l.reason?esc(l.reason):'Fără motiv completat')+'</div>'+
+      (others.length?'<div class="ov">În aceeași perioadă sunt deja în concediu: '+esc([...new Set(others)].join(', '))+'</div>':'')+
+      '<div class="acts"><button type="button" class="rej" data-lvr="'+l.id+'">Respinge</button><button type="button" class="apr" data-lva="'+l.id+'">Aprobă</button></div></article>';
+  }).join('');
+}
+function lvTabBadge(n){
+  const b=document.getElementById('tabCereriBtn'); if(!b) return;
+  let sp=document.getElementById('lvTabBadge');
+  if(!sp){ sp=document.createElement('span'); sp.id='lvTabBadge'; sp.style.cssText='display:none;background:#F59E0B;color:#0F172A;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:700;margin-left:5px;'; b.appendChild(sp); }
+  sp.style.display=n?'inline-block':'none'; sp.textContent=n;
+}
+document.getElementById('lvFirmPills').addEventListener('click',e=>{ const b=e.target.closest('[data-lvf]'); if(!b) return; lvFirmFlt=b.dataset.lvf; lvRenderApprovals(); });
+document.getElementById('lvApproveList').addEventListener('click',e=>{
+  const a=e.target.closest('[data-lva]'), r=e.target.closest('[data-lvr]'); if(!a&&!r) return;
+  const l=leaveReqs.find(x=>x.id===(a?a.dataset.lva:r.dataset.lvr)); if(!l||l.status!=='P') return;
+  if(r&&!confirm('Respingi cererea lui '+(l.userName||'')+' ('+(LEAVE_LABELS[l.type]||l.type)+', '+isoToDmy(l.from)+' – '+isoToDmy(l.to)+')?')) return;
+  l.status=a?'A':'R'; l.decidedBy=currentUser.name; l.decidedAt=Date.now(); saveLeave(l); sendLeaveEmail(l,l.status);
+  lvRenderApprovals();
+});
 // 17.12.2026: cerere de concediu – tip cu butoane, calendar, zile lucrătoare pe loc
 const LV={type:'CO',from:'',to:'',m:null};
 const LV_MONTHS=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
