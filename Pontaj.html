@@ -426,6 +426,29 @@ html.light .lv-grid .d.sel{color:#0F172A;} html.light .lv-grid .d.hol{color:#991
 html.light .lv-firms button{border-color:#CBD5E1;color:#334155;} html.light .lv-firms button.on{color:#0F172A;}
 html.light .lv-req{background:#fff;border-color:#E2E8F0;} html.light .lv-req .fm,html.light .lv-req .rs{color:#64748B;} html.light .lv-req .per span:last-child{color:#475569;}
 html.light .lv-req .rej{background:#fff;border-color:#CBD5E1;color:#B91C1C;} html.light .lv-req .ov{color:#B45309;}
+
+/* 17.12.2026: meniu jos pe telefon (înlocuiește tab-urile de sus) */
+#bottomNav{display:none;}
+#bnSheet{display:none;}
+@media(max-width:768px){
+  #tabBar{display:none!important;}
+  #bottomNav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex-shrink:0;background:#0d1b2e;border-top:1px solid #1e3a5f;padding:4px 6px calc(6px + env(safe-area-inset-bottom));}
+  #main{padding-bottom:20px!important;}
+}
+#bottomNav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border:0;background:transparent;color:#94a3b8;font-size:11.5px;font-weight:600;font-family:inherit;cursor:pointer;min-height:52px;}
+#bottomNav button svg{width:22px;height:22px;}
+#bottomNav button.on{color:#f1f5f9;font-weight:700;} #bottomNav button.on svg{stroke:#F59E0B;}
+#bottomNav .bn-b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#F59E0B;color:#0F172A;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+#bottomNav .bn-b.red{background:#dc2626;color:#fff;}
+#bnSheet{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.55);align-items:flex-end;}
+#bnSheet.show{display:flex;}
+#bnSheet .sh{background:#0d1b2e;border-top:1px solid #1e3a5f;border-radius:14px 14px 0 0;width:100%;padding:10px 12px calc(14px + env(safe-area-inset-bottom));}
+#bnSheet .sh button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;border:0;background:transparent;color:#f1f5f9;font-size:15px;font-weight:600;font-family:inherit;text-align:left;padding:0 8px;border-radius:8px;cursor:pointer;}
+#bnSheet .sh button.on{background:rgba(245,158,11,.12);}
+#bnSheet .sh svg{width:22px;height:22px;flex-shrink:0;}
+#bnSheet .sh .grab{width:40px;height:4px;border-radius:2px;background:#334155;margin:0 auto 8px;}
+html.light #bottomNav{background:#fff;border-top-color:#E2E8F0;} html.light #bottomNav button{color:#64748B;} html.light #bottomNav button.on{color:#0F172A;}
+html.light #bnSheet .sh{background:#fff;border-top-color:#E2E8F0;} html.light #bnSheet .sh button{color:#0F172A;} html.light #bnSheet .sh .grab{background:#CBD5E1;}
 </style>
 </head>
 <body>
@@ -2913,6 +2936,61 @@ document.getElementById('btnSubmitLeave').addEventListener('click',()=>{
   clearTimeout(_lvOkTimer); _lvOkTimer=setTimeout(()=>{ lvResetSend(); lvSummary(); },4000);
 });
 lvRender();
+
+// 17.12.2026: meniu jos pe telefon – se construiește din tab-urile vizibile pentru utilizatorul curent
+(function(){
+  const app=document.getElementById('app'), main=document.getElementById('main'), bar=document.getElementById('tabBar');
+  if(!app||!main||!bar) return;
+  const nav=document.createElement('nav'); nav.id='bottomNav'; nav.setAttribute('aria-label','Meniu principal');
+  main.parentNode.insertBefore(nav, main.nextSibling);
+  const sheet=document.createElement('div'); sheet.id='bnSheet'; sheet.innerHTML='<div class="sh" role="menu"><div class="grab"></div><div id="bnSheetList"></div></div>'; document.body.appendChild(sheet);
+  sheet.addEventListener('click',e=>{ if(e.target===sheet) sheet.classList.remove('show'); });
+  const I={
+    today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    cereri:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6 0 4.5 1.4 5.5 4.5"/>',
+    taskuri:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+    myweek:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 14h3M13 14h3M8 17h3"/>',
+    export:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    pv:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    planner:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>',
+    map:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    alerte:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+  };
+  const L={today:'Azi',cereri:'Cereri',team:'Echipă',taskuri:'Task-uri',myweek:'Programul meu',export:'Rapoarte',pv:'Proces verbal',planner:'Planificator',map:'Hartă',alerte:'Alerte'};
+  const ORDER=['today','cereri','team','taskuri','myweek','export','pv','planner','map','alerte'];
+  const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(I[k]||I.more)+'</svg>';
+  function badgeOf(k){
+    const pick=id=>{ const e=document.getElementById(id); return e&&e.style.display!=='none'&&e.textContent.trim()?e.textContent.trim():''; };
+    if(k==='taskuri') return {n:pick('taskBadge'),red:true};
+    if(k==='cereri') return {n:pick('lvTabBadge'),red:false};
+    if(k==='alerte') return {n:pick('alerteBadge'),red:true};
+    return {n:''};
+  }
+  function visibleTabs(){ return [...bar.querySelectorAll('.tab-btn')].filter(b=>b.style.display!=='none').map(b=>b.dataset.tab); }
+  function go(k){ const b=bar.querySelector('.tab-btn[data-tab="'+k+'"]'); if(b) b.click(); sheet.classList.remove('show'); try{ main.scrollTop=0; }catch(e){} }
+  let busy=false;
+  function build(){
+    if(busy) return; busy=true;
+    try{
+      const vis=visibleTabs().sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+      const act=(bar.querySelector('.tab-btn.active')||{}).dataset?.tab||'today';
+      let prim=vis.slice(0,4), rest=[];
+      if(vis.length>4){ prim=vis.slice(0,3); rest=vis.slice(3); }
+      const restOn=rest.includes(act);
+      const btn=(k,label,on,b)=>'<button type="button" data-bn="'+k+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'>'+svg(k)+(b&&b.n?'<span class="bn-b'+(b.red?' red':'')+'">'+b.n+'</span>':'')+label+'</button>';
+      let h=prim.map(k=>btn(k,L[k]||k,k===act,badgeOf(k))).join('');
+      if(rest.length){ const rb=rest.map(badgeOf).find(b=>b.n); h+=btn('more',restOn?(L[act]||'Mai mult'):'Mai mult',restOn,rb); }
+      if(nav.innerHTML!==h) nav.innerHTML=h;
+      document.getElementById('bnSheetList').innerHTML=rest.map(k=>{ const b=badgeOf(k); return '<button type="button" data-bn="'+k+'" class="'+(k===act?'on':'')+'">'+svg(k)+'<span style="flex:1;">'+(L[k]||k)+'</span>'+(b.n?'<span class="lv-count" style="min-width:24px;height:24px;font-size:12px;">'+b.n+'</span>':'')+'</button>'; }).join('');
+    }finally{ busy=false; }
+  }
+  nav.addEventListener('click',e=>{ const b=e.target.closest('[data-bn]'); if(!b) return; if(b.dataset.bn==='more') sheet.classList.add('show'); else go(b.dataset.bn); });
+  sheet.addEventListener('click',e=>{ const b=e.target.closest('[data-bn]'); if(b) go(b.dataset.bn); });
+  new MutationObserver(()=>build()).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','style'],childList:true,characterData:true});
+  build();
+})();
 document.getElementById('btnSubmitProb').addEventListener('click',async ()=>{
   const cat=document.getElementById('probCat').value;
   const desc=document.getElementById('probDesc').value.trim();
