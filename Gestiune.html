@@ -298,9 +298,9 @@ a:hover{color:#93c5fd;}
     </div>
 <!-- 17.12.2026: modal factură furnizor -->
 <div id="fModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3000;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;">
-  <div style="background:#0d1b2e;border:1px solid #1e3a5f;border-radius:14px;width:640px;max-width:100%;padding:20px;color:#f1f5f9;">
+  <div style="background:#0d1b2e;border:1px solid #1e3a5f;border-radius:14px;width:640px;max-width:100%;box-sizing:border-box;padding:20px;color:#f1f5f9;">
     <div style="display:flex;align-items:center;margin-bottom:14px;"><div id="fModalTitle" style="font-size:16px;font-weight:800;flex:1;">Factură nouă</div><button id="fClose" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;">×</button></div>
-    <div class="f-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <div class="f-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;">
       <label class="f-l" style="grid-column:1/-1;">Furnizor *<input id="fFurnizor" list="fFurnList" autocomplete="off"></label>
       <datalist id="fFurnList"></datalist>
       <label class="f-l">CUI furnizor<input id="fCui" autocomplete="off" placeholder="ex: RO12345678"></label>
@@ -351,8 +351,8 @@ a:hover{color:#93c5fd;}
   </div>
 </div>
 <style>
-.f-l{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.03em;}
-.f-l input,.f-l select,.f-l textarea{background:#0b1426;border:1px solid #1e3a5f;color:#f1f5f9;border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit;outline:none;text-transform:none;letter-spacing:0;font-weight:500;}
+.f-l{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.03em;}
+.f-l input,.f-l select,.f-l textarea{width:100%;box-sizing:border-box;min-width:0;background:#0b1426;border:1px solid #1e3a5f;color:#f1f5f9;border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit;outline:none;text-transform:none;letter-spacing:0;font-weight:500;}
 .f-card{background:#0d1b2e;border:1px solid #1e3a5f;border-radius:12px;padding:12px 14px;margin-bottom:8px;}
 .f-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;}
 .f-btn{border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid #334155;background:transparent;color:#cbd5e1;}
