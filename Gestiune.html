@@ -332,8 +332,14 @@ a:hover{color:#93c5fd;}
     <div style="font-size:16px;font-weight:800;margin-bottom:4px;">Marchează ca plătită</div>
     <div id="fPayInfo" style="font-size:12.5px;color:#94a3b8;margin-bottom:12px;"></div>
     <label class="f-l">Data plății *<input id="fPayDate" placeholder="dd/mm/yyyy" maxlength="10"></label>
-    <label class="f-l" style="margin-top:8px;">Modalitate<select id="fPayMet"><option>Ordin de plată</option><option>Card</option><option>Numerar</option><option>Compensare</option></select></label>
-    <label class="f-l" style="margin-top:8px;">Referință (nr. OP, chitanță)<input id="fPayRef"></label>
+    <label class="f-l" style="margin-top:8px;">Modalitate de plată *<select id="fPayMet"><option value="Numerar">Numerar (cash)</option><option value="Ordin de plată" selected>Ordin de plată (OP)</option><option value="Bilet la ordin">Bilet la ordin (BO)</option><option value="CEC">CEC</option><option value="Card">Card</option><option value="Compensare">Compensare</option></select></label>
+    <label class="f-l" style="margin-top:8px;" id="fPayBankW"><span id="fPayBankL">Banca prin care s-a plătit *</span><input id="fPayBank" list="fBankList" autocomplete="off" placeholder="ex: Banca Transilvania"></label>
+    <datalist id="fBankList"><option value="Banca Transilvania"><option value="BCR"><option value="BRD"><option value="ING Bank"><option value="Raiffeisen Bank"><option value="UniCredit Bank"><option value="CEC Bank"><option value="Banca Românească"><option value="Libra Internet Bank"><option value="Garanti BBVA"><option value="Alpha Bank"><option value="OTP Bank"><option value="Exim Banca Românească"><option value="Trezoreria"></datalist>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-top:8px;" id="fPayDocW">
+      <label class="f-l" id="fPaySerW"><span id="fPaySerL">Serie</span><input id="fPaySer" autocomplete="off"></label>
+      <label class="f-l"><span id="fPayRefL">Număr OP</span><input id="fPayRef" autocomplete="off"></label>
+    </div>
+    <label class="f-l" style="margin-top:8px;display:none;" id="fPayBoDueW">Scadența biletului la ordin<input id="fPayBoDue" placeholder="dd/mm/yyyy" maxlength="10"></label>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
       <button id="fPayCancel" style="background:transparent;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Anulează</button>
       <button id="fPayOk" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Confirmă plata</button>
@@ -1991,21 +1997,48 @@ function fPayOpen(id){
   if(x.status==='respinsa'){ alert('Factura a fost respinsă de Ionuț. Nu se plătește.'); return; }
   fPayId=id;
   document.getElementById('fPayInfo').textContent=x.furnizor+' · '+fLabel(x)+' · '+gFmt(fNum(x.total))+' '+(x.moneda||'RON');
-  document.getElementById('fPayDate').value=gI2D(gToday()); document.getElementById('fPayRef').value='';
+  document.getElementById('fPayDate').value=gI2D(gToday()); document.getElementById('fPayRef').value=''; ['fPaySer','fPayBoDue'].forEach(id=>document.getElementById(id).value=''); const _lb=Object.values(fData).filter(f=>f.paidBank).sort((a,b)=>(b.paidAt||0)-(a.paidAt||0))[0]; document.getElementById('fPayBank').value=_lb?_lb.paidBank:''; fPayFields();
   document.getElementById('fPayModal').style.display='flex';
 }
+// 17.12.2026 → 18.12.2026: modalități Numerar / OP / BO / CEC, banca, chitanță, serie BO / filă CEC
+const F_PAY={
+  'Numerar':{bank:false,ser:'Serie chitanță',ref:'Număr chitanță *',need:['ref']},
+  'Ordin de plată':{bank:true,ser:null,ref:'Număr OP',need:['bank']},
+  'Bilet la ordin':{bank:true,ser:'Serie BO *',ref:'Număr BO *',need:['bank','ser','ref'],due:true},
+  'CEC':{bank:true,ser:'Serie filă CEC *',ref:'Număr filă CEC *',need:['bank','ser','ref']},
+  'Card':{bank:true,ser:null,ref:'Referință tranzacție',need:[]},
+  'Compensare':{bank:false,ser:null,ref:'Document compensare',need:[]}
+};
+function fPayFields(){
+  const c=F_PAY[document.getElementById('fPayMet').value]||F_PAY['Ordin de plată'];
+  document.getElementById('fPayBankW').style.display=c.bank?'':'none';
+  document.getElementById('fPayBankL').textContent='Banca prin care s-a plătit'+(c.need.includes('bank')?' *':'');
+  document.getElementById('fPaySerW').style.display=c.ser?'':'none';
+  document.getElementById('fPayDocW').style.gridTemplateColumns=c.ser?'minmax(0,1fr) minmax(0,2fr)':'minmax(0,1fr)';
+  if(c.ser) document.getElementById('fPaySerL').textContent=c.ser;
+  document.getElementById('fPayRefL').textContent=c.ref;
+  document.getElementById('fPayBoDueW').style.display=c.due?'':'none';
+}
+function fPayDesc(x){ const parts=[x.paidMethod||'']; if(x.paidBank) parts.push(x.paidBank); const doc=[x.paidSer,x.paidRef].filter(Boolean).join(' '); if(doc) parts.push((x.paidMethod==='Numerar'?'chitanța ':x.paidMethod==='CEC'?'fila ':x.paidMethod==='Bilet la ordin'?'BO ':x.paidMethod==='Ordin de plată'?'OP ':'')+doc); if(x.paidBoDue) parts.push('scadență BO '+gI2D(x.paidBoDue)); return parts.join(' · '); }
 function fPayConfirm(){
   const x=fData[fPayId]; if(!x) return;
   const d=gD2I(document.getElementById('fPayDate').value.trim()); if(!d){ alert('Data plății trebuie să fie în formatul zz/ll/aaaa.'); return; }
   if(x.status==='asteapta'||x.status==='respinsa'){ alert('Factura nu mai e aprobată pentru plată.'); return; }
-  const y=Object.assign({},x,{status:'platita',paidDate:d,paidMethod:document.getElementById('fPayMet').value,paidRef:document.getElementById('fPayRef').value.trim(),paidBy:currentUser.name,paidAt:Date.now(),statusBeforePay:x.status});
-  fLog(y,'plătită',gI2D(d)+' · '+y.paidMethod+(y.paidRef?' · '+y.paidRef:''));
+  const met=document.getElementById('fPayMet').value, c=F_PAY[met]||{need:[]};
+  const bank=c.bank?document.getElementById('fPayBank').value.trim():'', ser=c.ser?document.getElementById('fPaySer').value.trim().toUpperCase():'', ref=document.getElementById('fPayRef').value.trim();
+  const dueTxt=c.due?document.getElementById('fPayBoDue').value.trim():'', due=dueTxt?gD2I(dueTxt):'';
+  if(c.need.includes('bank')&&!bank){ alert('Completează banca prin care s-a plătit.'); return; }
+  if(c.need.includes('ser')&&!ser){ alert('Completează '+(met==='CEC'?'seria filei CEC':'seria biletului la ordin')+'.'); return; }
+  if(c.need.includes('ref')&&!ref){ alert('Completează '+(met==='Numerar'?'numărul chitanței':met==='CEC'?'numărul filei CEC':'numărul biletului la ordin')+'.'); return; }
+  if(dueTxt&&!due){ alert('Scadența BO trebuie să fie în formatul zz/ll/aaaa.'); return; }
+  const y=Object.assign({},x,{status:'platita',paidDate:d,paidMethod:met,paidBank:bank||null,paidSer:ser||null,paidRef:ref||null,paidBoDue:due||null,paidBy:currentUser.name,paidAt:Date.now(),statusBeforePay:x.status});
+  fLog(y,'plătită',gI2D(d)+' · '+fPayDesc(y));
   fSave(y).then(()=>{ document.getElementById('fPayModal').style.display='none'; });
 }
 function fUnpay(id){
   const x=fData[id]; if(!x||!gIsBoss()) return;
   if(!confirm('Anulezi marcarea ca plătită pentru '+fLabel(x)+'?')) return;
-  const y=Object.assign({},x,{status:x.statusBeforePay||(fNeeds(x)?'aprobata':'de_plata'),paidDate:null,paidMethod:null,paidRef:null,paidBy:null,paidAt:null}); fLog(y,'plată anulată','');
+  const y=Object.assign({},x,{status:x.statusBeforePay||(fNeeds(x)?'aprobata':'de_plata'),paidDate:null,paidMethod:null,paidRef:null,paidBank:null,paidSer:null,paidBoDue:null,paidBy:null,paidAt:null}); fLog(y,'plată anulată','');
   fSave(y);
 }
 function fDelete(id){
@@ -2056,7 +2089,7 @@ function fRender(){
     if(x.link) extra.push('<a href="'+gE(x.link)+'" target="_blank" rel="noopener" style="color:#60a5fa;">deschide documentul</a>');
     if(x.status==='aprobata'&&x.approvedBy) extra.push('Aprobată de '+gE(x.approvedBy)+' la '+new Date(x.approvedAt).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}));
     if(x.status==='respinsa') extra.push('<span style="color:#f87171;">Motiv respingere: '+gE(x.rejectReason||'')+'</span>');
-    if(x.status==='platita') extra.push('Plătită '+gI2D(x.paidDate)+' · '+gE(x.paidMethod||'')+(x.paidRef?' · '+gE(x.paidRef):'')+' · de '+gE(x.paidBy||''));
+    if(x.status==='platita') extra.push('Plătită '+gI2D(x.paidDate)+' · '+gE(fPayDesc(x))+' · de '+gE(x.paidBy||''));
     if(x.status==='asteapta') extra.push(x.notifiedAt?'Ionuț a fost anunțat pe email.':'<span style="color:#fbbf24;">Emailul către Ionuț nu a fost confirmat — vede factura în fereastra de aprobare.</span>');
     extra.push('Introdusă de '+gE(x.createdBy||'')+(x.obs?' · '+gE(x.obs):''));
     return '<div class="f-card"'+(fOverdue(x)?' style="border-color:#7f1d1d;"':'')+'>'+
@@ -2092,6 +2125,7 @@ function fInitUI(){
   document.getElementById('fStatus').addEventListener('change',fRender);
   document.getElementById('fPayCancel').onclick=()=>{ document.getElementById('fPayModal').style.display='none'; };
   document.getElementById('fPayOk').onclick=fPayConfirm;
+  document.getElementById('fPayMet').addEventListener('change',fPayFields);
   document.getElementById('fPendLater').onclick=()=>{ document.getElementById('fPendModal').style.display='none'; };
   document.getElementById('fPendGo').onclick=()=>{ document.getElementById('fPendModal').style.display='none'; document.getElementById('fStatus').value='asteapta'; gShowTab('facturi'); };
   document.getElementById('fList').addEventListener('click',e=>{
@@ -2102,11 +2136,11 @@ function fInitUI(){
   document.getElementById('fExport').onclick=()=>{
     const rows=fFiltered(); if(!rows.length){ alert('Nicio factură de exportat.'); return; }
     const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"', n=v=>v==null||v===''?'':String(Math.round(fNum(v)*100)/100).replace('.',',');
-    let csv=['Furnizor','CUI','Serie','Număr','Data','Scadența','Monedă','Curs','Fără TVA','TVA','Total','Total lei','Status','Aprobată de','Plătită la','Modalitate','Referință','Descriere','Lucrare','Introdusă de'].join(';')+'\n';
-    rows.forEach(x=>{ csv+=[q(x.furnizor),q(x.cui),q(x.serie),q(x.numar),q(gI2D(x.data)),q(x.scadenta?gI2D(x.scadenta):''),q(x.moneda||'RON'),n(x.curs),n(x.fara),n(x.tva),n(x.total),n(fLei(x)),q((F_ST[x.status]||{}).l),q(x.approvedBy),q(x.paidDate?gI2D(x.paidDate):''),q(x.paidMethod),q(x.paidRef),q(x.desc),q(x.proiectNume),q(x.createdBy)].join(';')+'\n'; });
+    let csv=['Furnizor','CUI','Serie','Număr','Data','Scadența','Monedă','Curs','Fără TVA','TVA','Total','Total lei','Status','Aprobată de','Plătită la','Modalitate','Banca','Serie document plată','Număr document plată','Scadență BO','Descriere','Lucrare','Introdusă de'].join(';')+'\n';
+    rows.forEach(x=>{ csv+=[q(x.furnizor),q(x.cui),q(x.serie),q(x.numar),q(gI2D(x.data)),q(x.scadenta?gI2D(x.scadenta):''),q(x.moneda||'RON'),n(x.curs),n(x.fara),n(x.tva),n(x.total),n(fLei(x)),q((F_ST[x.status]||{}).l),q(x.approvedBy),q(x.paidDate?gI2D(x.paidDate):''),q(x.paidMethod),q(x.paidBank),q(x.paidSer),q(x.paidRef),q(x.paidBoDue?gI2D(x.paidBoDue):''),q(x.desc),q(x.proiectNume),q(x.createdBy)].join(';')+'\n'; });
     gDownloadCsv(csv,'Facturi_furnizori_'+gToday()+'.csv');
   };
-  ['fData','fScad','fPayDate'].forEach(id=>{ try{ addDateMask(id); addCalendarPicker(id); }catch(e){} });
+  ['fData','fScad','fPayDate','fPayBoDue'].forEach(id=>{ try{ addDateMask(id); addCalendarPicker(id); }catch(e){} });
 }
 fInitUI();
 // ── Navigare ──
